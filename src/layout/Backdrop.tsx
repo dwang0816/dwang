@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
-import { CH, CW, GLYPHS, Grid, TAU, rng } from './ascii';
+import { CH, CW, Grid, TAU, rng } from './ascii';
 import { jelly, moonJelly, pulse } from './jellyfish';
+import { makeRenderer } from './render';
 import { drawSeabed, makeSeabed, type Seabed } from './seabed';
 import './Backdrop.css';
 
@@ -14,11 +15,11 @@ import './Backdrop.css';
  * jellies rise slowly through the water, and a seabed of corals, vents and
  * fish runs along the bottom. See jellyfish.ts and seabed.ts.
  *
- * Drawing: every part plots into one letter grid (ascii.ts). The grid is drawn
- * by stamping white glyphs from a pre-rendered atlas, colouring them in one
- * pass with a tiny per-cell colour image, and adding a blurred quarter-size
- * copy for glow. 30 fps; the clock only runs while the tab is visible, so the
- * spawn is never missed; reduced motion gets one finished frame.
+ * Drawing: every part plots into one letter grid (ascii.ts), which render.ts
+ * turns into pixels, in WebGL where it can (canvas 2D otherwise). It draws on every display refresh (60, 120, 144 Hz...), and
+ * only if a frame costs more than the screen allows does it fall back to every
+ * second or third refresh. The clock only runs while the tab is visible, so
+ * the spawn is never missed; reduced motion gets one finished frame.
  */
 
 const BEAT = 3.2; // seconds per pulse of the big jellyfish
@@ -27,7 +28,7 @@ const HUE_STEP = 0.38; // hue change per flap: about a third of the wheel
 const CONTENT = 1180; // the page's content width (--wrap)
 const TURN = 48; // seconds per full turn
 const SPAWN = 2.6; // seconds for the big one to gather itself
-const FPS = 30;
+const FALLBACK_FPS = 30; // timer-driven frames when rAF will not fire
 
 interface Drifter {
   x: number; // 0..1 of width
@@ -74,40 +75,24 @@ export default function Backdrop() {
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    const view = makeRenderer(canvas);
+    if (!view) return;
 
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const atlas = document.createElement('canvas');
-    const tint = document.createElement('canvas'); // one pixel per cell
-    const glow = document.createElement('canvas'); // quarter size, blurred
-    const tintCtx = tint.getContext('2d')!;
-    const glowCtx = glow.getContext('2d')!;
 
     let w = 0;
     let h = 0;
     let dpr = 1;
     let grid: Grid | null = null;
-    let image: ImageData | null = null;
     let seabed: Seabed | null = null;
     let swarm: Drifter[] = [];
     let raf = 0;
     let last = 0;
-    let lastDraw = 0;
+    let gap = 1000 / 60; // ms between display refreshes, learned from rAF
+    let cost = 0; // ms a draw takes, smoothed
+    let stride = 1; // draw every Nth refresh; 1 unless frames are too heavy
+    let skipped = 0;
     let t = still ? 8 : 0; // scene clock, seconds; only runs while visible
-
-    const buildAtlas = () => {
-      atlas.width = GLYPHS.length * CW * dpr;
-      atlas.height = CH * dpr;
-      const a = atlas.getContext('2d')!;
-      a.clearRect(0, 0, atlas.width, atlas.height);
-      a.setTransform(dpr, 0, 0, dpr, 0, 0);
-      a.fillStyle = '#fff';
-      a.font = '500 13px "IBM Plex Mono", ui-monospace, Consolas, monospace';
-      a.textAlign = 'center';
-      a.textBaseline = 'middle';
-      for (let i = 0; i < GLYPHS.length; i++) a.fillText(GLYPHS[i], i * CW + CW / 2, CH / 2 + 1);
-    };
 
     const resize = () => {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -117,15 +102,10 @@ export default function Backdrop() {
       canvas.height = Math.floor(h * dpr);
       const cols = Math.ceil(w / CW);
       const rows = Math.ceil(h / CH);
-      tint.width = cols;
-      tint.height = rows;
-      image = tintCtx.createImageData(cols, rows);
-      grid = new Grid(cols, rows, image.data);
-      glow.width = Math.ceil(w / 4);
-      glow.height = Math.ceil(h / 4);
+      grid = new Grid(cols, rows);
+      view.resize(w, h, dpr, cols, rows);
       seabed = makeSeabed(w, h);
       swarm = makeSwarm(w);
-      buildAtlas();
     };
 
     const scene = () => {
@@ -208,40 +188,10 @@ export default function Backdrop() {
     };
 
     const draw = () => {
-      if (!grid || !image) return;
+      if (!grid) return;
       scene();
-
-      // 1. Stamp white glyphs from the atlas.
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.clearRect(0, 0, w, h);
-      const aw = CW * dpr;
-      const ah = CH * dpr;
-      const { cols, rows, g } = grid;
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          const gi = g[r * cols + c];
-          if (gi > 0) ctx.drawImage(atlas, gi * aw, 0, aw, ah, c * CW, r * CH, CW, CH);
-        }
-      }
-
-      // 2. Colour them: one pixel per cell, scaled up without smoothing.
-      tintCtx.putImageData(image, 0, 0);
-      ctx.globalCompositeOperation = 'source-in';
-      ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(tint, 0, 0, cols * CW, rows * CH);
-      ctx.imageSmoothingEnabled = true;
-
-      // 3. Glow: a blurred quarter-size copy added back on top.
-      glowCtx.clearRect(0, 0, glow.width, glow.height);
-      glowCtx.filter = 'blur(2px)';
-      glowCtx.drawImage(canvas, 0, 0, glow.width, glow.height);
-      glowCtx.filter = 'none';
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = 0.9;
-      ctx.drawImage(glow, 0, 0, w, h);
-      ctx.globalAlpha = 1;
-      ctx.globalCompositeOperation = 'source-over';
+      grid.finish();
+      view.draw(grid);
     };
 
     // The loop. In-app browsers on iOS (Messenger, Instagram: WKWebView)
@@ -258,10 +208,11 @@ export default function Backdrop() {
       t += Math.min(1000, Math.max(0, now - last)) / 1000; // cap a long stall
       last = now;
       lastTick = now;
-      if (now - lastDraw < 1000 / FPS - 2) return;
-      lastDraw = now;
+      const t0 = performance.now();
       draw();
+      cost = cost * 0.9 + (performance.now() - t0) * 0.1;
     };
+    let prev = 0; // previous rAF timestamp
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
       kicked = false;
@@ -269,12 +220,22 @@ export default function Backdrop() {
         clearInterval(fallback); // rAF is back
         fallback = 0;
       }
+      const dt = now - prev;
+      prev = now;
+      if (dt > 2 && dt < 100) gap = gap * 0.95 + dt * 0.05; // ignore stalls
+      // If a draw does not fit in a refresh, draw on every 2nd (3rd...) one,
+      // evenly, rather than let the browser drop frames at random. Step back
+      // only with room to spare, so it never flickers between two rates.
+      if (cost > stride * gap * 0.9) stride = Math.min(4, stride + 1);
+      else if (stride > 1 && cost < (stride - 1) * gap * 0.8) stride--;
+      if (++skipped < stride) return;
+      skipped = 0;
       tick(now);
     };
     const start = () => {
       if (still) return;
       cancelAnimationFrame(raf);
-      last = lastTick = performance.now();
+      last = lastTick = prev = performance.now();
       raf = requestAnimationFrame(frame);
     };
     /** Restart the loop if it has stalled. */
@@ -285,7 +246,7 @@ export default function Backdrop() {
         start();
       } else if (!fallback) {
         // rAF was restarted and still did not fire: drive frames by timer
-        fallback = window.setInterval(() => tick(performance.now()), 1000 / FPS);
+        fallback = window.setInterval(() => tick(performance.now()), 1000 / FALLBACK_FPS);
       }
     };
     const watchdog = still ? 0 : window.setInterval(revive, 1000);
@@ -299,7 +260,7 @@ export default function Backdrop() {
     else start();
     // The atlas was drawn with whatever font was ready; redraw once Plex arrives.
     document.fonts?.ready.then(() => {
-      buildAtlas();
+      view.rebuildAtlas();
       if (still) draw();
     });
     // Any sign of life from the page is a chance to restart a stalled loop.

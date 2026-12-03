@@ -67,26 +67,31 @@ export function rng(seed: number) {
   };
 }
 
-/** A z-buffered grid of letters: nearest point wins each cell. */
+/**
+ * A z-buffered grid of letters: nearest point wins each cell. Points keep
+ * their colour as HSV; finish() turns the winners into RGBA once per frame,
+ * rather than converting every point that lands (most are overdrawn).
+ */
 export class Grid {
   cols: number;
   rows: number;
   z: Float32Array;
   g: Int8Array;
+  hsv: Float32Array;
   rgba: Uint8ClampedArray;
 
-  constructor(cols: number, rows: number, rgba: Uint8ClampedArray) {
+  constructor(cols: number, rows: number) {
     this.cols = cols;
     this.rows = rows;
     this.z = new Float32Array(cols * rows);
     this.g = new Int8Array(cols * rows);
-    this.rgba = rgba;
+    this.hsv = new Float32Array(cols * rows * 3);
+    this.rgba = new Uint8ClampedArray(cols * rows * 4);
   }
 
   reset() {
     this.z.fill(Infinity);
     this.g.fill(-1);
-    this.rgba.fill(0);
   }
 
   /** Plot one point at screen (sx, sy), depth z, coloured by HSV. */
@@ -98,26 +103,43 @@ export class Grid {
     if (z >= this.z[i]) return;
     this.z[i] = z;
     this.g[i] = glyph;
-    const hh = (((h % 1) + 1) % 1) * 6;
-    const k = Math.floor(hh) % 6;
-    const f = hh - Math.floor(hh);
-    const vv = Math.max(0, Math.min(1, v)) * 255;
-    const p = vv * (1 - s);
-    const q = vv * (1 - s * f);
-    const u = vv * (1 - s * (1 - f));
-    let R: number, Gc: number, B: number;
-    switch (k) {
-      case 0: R = vv; Gc = u; B = p; break;
-      case 1: R = q; Gc = vv; B = p; break;
-      case 2: R = p; Gc = vv; B = u; break;
-      case 3: R = p; Gc = q; B = vv; break;
-      case 4: R = u; Gc = p; B = vv; break;
-      default: R = vv; Gc = p; B = q;
+    const o = i * 3;
+    this.hsv[o] = h;
+    this.hsv[o + 1] = s;
+    this.hsv[o + 2] = v;
+  }
+
+  /** Fill rgba from the winning points: lit cells opaque, the rest clear. */
+  finish() {
+    const { g, hsv, rgba } = this;
+    for (let i = 0; i < g.length; i++) {
+      const o = i * 4;
+      if (g[i] < 0) {
+        rgba[o] = rgba[o + 1] = rgba[o + 2] = rgba[o + 3] = 0;
+        continue;
+      }
+      const h = hsv[i * 3];
+      const s = hsv[i * 3 + 1];
+      const hh = (((h % 1) + 1) % 1) * 6;
+      const k = Math.floor(hh) % 6;
+      const f = hh - Math.floor(hh);
+      const vv = Math.max(0, Math.min(1, hsv[i * 3 + 2])) * 255;
+      const p = vv * (1 - s);
+      const q = vv * (1 - s * f);
+      const u = vv * (1 - s * (1 - f));
+      let R: number, Gc: number, B: number;
+      switch (k) {
+        case 0: R = vv; Gc = u; B = p; break;
+        case 1: R = q; Gc = vv; B = p; break;
+        case 2: R = p; Gc = vv; B = u; break;
+        case 3: R = p; Gc = q; B = vv; break;
+        case 4: R = u; Gc = p; B = vv; break;
+        default: R = vv; Gc = p; B = q;
+      }
+      rgba[o] = R;
+      rgba[o + 1] = Gc;
+      rgba[o + 2] = B;
+      rgba[o + 3] = 255;
     }
-    const o = i * 4;
-    this.rgba[o] = R;
-    this.rgba[o + 1] = Gc;
-    this.rgba[o + 2] = B;
-    this.rgba[o + 3] = 255;
   }
 }

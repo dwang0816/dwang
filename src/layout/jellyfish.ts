@@ -65,16 +65,43 @@ function project(cam: Cam, x: number, y: number, z: number) {
   out[2] = z2;
 }
 
-/** Light a unit normal after turning and tilting it like a point. */
-function shade(cam: Cam, nx: number, ny: number, nz: number) {
-  const nx1 = cam.cr * nx + cam.sr * nz;
-  const nz1 = -cam.sr * nx + cam.cr * nz;
+/**
+ * One point on a round bell: project it and light its normal, for both
+ * bells' inner loops, which are most of the points drawn. A bell is round,
+ * so turning it about the vertical axis depends only on the angle round it
+ * (rc, rs, from turned()), and the point's unit normal is (m cos, ny, m sin)
+ * at that angle. Writes out[] like project(), and diff and rim.
+ */
+let diff = 0;
+let rim = 0;
+function bellPoint(cam: Cam, r: number, rc: number, rs: number, py: number, m: number, ny: number) {
+  const nz1 = m * rs;
   const ny2 = cam.ct * ny + cam.st * nz1;
   const nz2 = -cam.st * ny + cam.ct * nz1;
-  return {
-    diff: Math.max(0, nx1 * LIGHT[0] + ny2 * LIGHT[1] + nz2 * LIGHT[2]),
-    rim: (1 - Math.abs(nz2)) ** 2,
-  };
+  diff = Math.max(0, m * rc * LIGHT[0] + ny2 * LIGHT[1] + nz2 * LIGHT[2]);
+  const e = 1 - Math.abs(nz2);
+  rim = e * e;
+  const x1 = r * rc;
+  const z1 = r * rs;
+  const y2 = cam.ct * py + cam.st * z1;
+  const z2 = -cam.st * py + cam.ct * z1;
+  const x3 = cam.cl * x1 - cam.sl * y2;
+  const y3 = cam.sl * x1 + cam.cl * y2;
+  const k = (D / (D + z2)) * cam.scale;
+  out[0] = cam.cx + x3 * k;
+  out[1] = cam.cy - y3 * k;
+  out[2] = z2;
+}
+
+/** cos and sin of (angle round the bell - turn), per angle: see bellPoint(). */
+function turned(cam: Cam, R: { c: Float64Array; s: Float64Array }, nph: number) {
+  const rc = tab('rc', nph);
+  const rs = tab('rs', nph);
+  for (let k = 0; k < nph; k++) {
+    rc[k] = cam.cr * R.c[k] + cam.sr * R.s[k];
+    rs[k] = -cam.sr * R.c[k] + cam.cr * R.s[k];
+  }
+  return { rc, rs };
 }
 
 /** cos/sin tables around a bell, cached per resolution. */
@@ -194,27 +221,51 @@ function body(grid: Grid, t: number, o: JellyOpts, tilt: number, ccx: number, cc
   return { cam, hueAt, emit, spawn };
 }
 
-/** Four frilly ribbons twisting under the bell; shared by both kinds. */
+/**
+ * Four frilly ribbons twisting under the bell; shared by both kinds. The four
+ * arms differ only by a quarter turn and a phase, so everything else down an
+ * arm is worked out once and shared.
+ */
 function oralArms(cam: Cam, emit: Emit, hueAt: (p: number) => number, t: number, o: JellyOpts,
   w: number, len: number, reach: number, pos0: number) {
   const ns = clampN((o.scale * len * 3) / CH, 4, 160);
   const nv = o.scale < 90 ? 3 : 7;
+  const aY = tab('aY', ns), aHue = tab('aHue', ns), aC = tab('aC', ns), aS = tab('aS', ns);
+  const aSr = tab('aSr', ns), aCr = tab('aCr', ns);
+  const aFrill = tab('aFrill', ns * nv), aGlyph = tab('aGlyph', ns * nv), aVal = tab('aVal', ns * nv);
+  for (let i = 0; i < ns; i++) {
+    const s = i / (ns - 1);
+    const lag = pulse(t - s * 0.5, o.period);
+    const ang = 1.6 * s + 0.5 * Math.sin(3 * s - w);
+    aC[i] = Math.cos(ang);
+    aS[i] = Math.sin(ang);
+    aSr[i] = Math.sin(5 * s - w);
+    aCr[i] = Math.cos(5 * s - w);
+    aY[i] = -0.05 - s * len * (1 + 0.1 * lag);
+    aHue[i] = hueAt(pos0 + (1 - pos0) * 0.6 * s) + 0.07;
+    for (let j = 0; j < nv; j++) {
+      const v = -1 + (2 * j) / (nv - 1);
+      const lum = 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(25 * s + 3 * v - 2 * w));
+      aFrill[i * nv + j] = v * 0.09 * (0.5 + s) * (1 + 0.5 * Math.sin(20 * s - 2 * w + v));
+      aGlyph[i * nv + j] = ramp(lum);
+      aVal[i * nv + j] = lum * (1 - 0.45 * s) * 0.95 * o.dim;
+    }
+  }
   for (let arm = 0; arm < 4; arm++) {
+    const cq = Math.cos((arm * TAU) / 4);
+    const sq = Math.sin((arm * TAU) / 4);
+    const ck = Math.cos(arm);
+    const sk = Math.sin(arm);
     for (let i = 0; i < ns; i++) {
       const s = i / (ns - 1);
-      const lag = pulse(t - s * 0.5, o.period);
-      const ang = (arm * TAU) / 4 + 1.6 * s + 0.5 * Math.sin(3 * s - w);
-      const rho = 0.08 + reach * s * (1 + 0.3 * Math.sin(5 * s - w + arm));
-      const y = -0.05 - s * len * (1 + 0.1 * lag);
-      const ca = Math.cos(ang);
-      const sa = Math.sin(ang);
-      const h = hueAt(pos0 + (1 - pos0) * 0.6 * s) + 0.07;
+      // turn the shared angle by this arm's quarter turn
+      const ca = aC[i] * cq - aS[i] * sq;
+      const sa = aS[i] * cq + aC[i] * sq;
+      const rho = 0.08 + reach * s * (1 + 0.3 * (aSr[i] * ck + aCr[i] * sk)); // sin(5s - w + arm)
       for (let j = 0; j < nv; j++) {
-        const v = -1 + (2 * j) / (nv - 1);
-        const frill = v * 0.09 * (0.5 + s) * (1 + 0.5 * Math.sin(20 * s - 2 * w + v));
-        const lum = 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(25 * s + 3 * v - 2 * w));
-        project(cam, rho * ca - frill * sa, y, rho * sa + frill * ca);
-        emit(out[2] + o.back, ramp(lum), h, 0.7, lum * (1 - 0.45 * s) * 0.95 * o.dim);
+        const frill = aFrill[i * nv + j];
+        project(cam, rho * ca - frill * sa, aY[i], rho * sa + frill * ca);
+        emit(out[2] + o.back, aGlyph[i * nv + j], aHue[i], 0.7, aVal[i * nv + j]);
       }
     }
   }
@@ -236,6 +287,14 @@ const SPARKS = (() => {
   const r = rng(7);
   return Array.from({ length: 70 }, () => ({ su: 0.3 + r() * 0.7, sp: r() * TAU, off: r() * 4, sh: r() * 0.15 }));
 })();
+
+/** Per-frame tables, kept and grown rather than allocated every frame. */
+const pool = new Map<string, Float64Array>();
+function tab(name: string, n: number) {
+  let a = pool.get(name);
+  if (!a || a.length < n) pool.set(name, (a = new Float64Array(n)));
+  return a;
+}
 
 let sx = new Float64Array(0);
 let sy = new Float64Array(0);
@@ -262,6 +321,7 @@ export function jelly(grid: Grid, t: number, o: JellyOpts) {
   const nu = clampN((scale / CH) * 3.5, 5, 70);
   const nph = clampN(((TAU * scale) / CW) * 1.4, 14, 260);
   const R = ring(nph);
+  const { rc, rs } = turned(cam, R, nph);
   for (let iu = 0; iu < nu; iu++) {
     const u = 0.02 + (0.98 * iu) / (nu - 1);
     const su = Math.sin((u * Math.PI) / 2);
@@ -272,53 +332,70 @@ export function jelly(grid: Grid, t: number, o: JellyOpts) {
     const py = b * cu;
     const ny0 = py / (b * b);
     const hue = hueAt(u * 0.3);
+    // The normal, (r cos, ny0 a^2, r sin) / a^2, is as long all round the row.
+    const nr = r / (a * a);
+    const nl = Math.sqrt(nr * nr + ny0 * ny0) || 1;
+    const m = nr / nl;
+    const ny = ny0 / nl;
     for (let k = 0; k < nph; k++) {
-      const cp = R.c[k];
-      const sp = R.s[k];
-      const px = r * cp;
-      const pz = r * sp;
-      const nx = px / (a * a);
-      const nz = pz / (a * a);
-      const nl = Math.sqrt(nx * nx + ny0 * ny0 + nz * nz) || 1;
-      const { diff, rim } = shade(cam, nx / nl, ny0 / nl, nz / nl);
+      bellPoint(cam, r, rc[k], rs[k], py, m, ny);
       const tex = 0.8 + 0.2 * R.c16[k];
       const lum = clamp01((0.3 + 0.55 * diff + 0.8 * rim) * tex * texU + edge);
-      project(cam, px, py, pz);
       // cos(ph + w) by the angle-sum rule, to skip a trig call
       emit(out[2] + back, ramp(lum),
-        hue + 0.22 * py + 0.08 * (cp * cw - sp * sw), 0.8 - 0.35 * rim, (0.3 + 0.7 * lum) * dim);
+        hue + 0.22 * py + 0.08 * (R.c[k] * cw - R.s[k] * sw), 0.8 - 0.35 * rim, (0.3 + 0.7 * lum) * dim);
     }
   }
 
   oralArms(cam, emit, hueAt, t, o, w, 1.3, 0.22, 0.3);
 
-  // -- tentacles: hang from the rim, lag behind the pulse, sway
+  // -- tentacles: hang from the rim, lag behind the pulse, sway. What depends
+  // only on how far down a tentacle a point is gets worked out once and shared
+  // by all of them; each tentacle's own phase goes in by the angle-sum rule.
   const nt = clampN((scale / CH) * 8, 6, 260);
   scratch(nt);
+  const tRr = tab('tRr', nt), tDrop = tab('tDrop', nt), tSway = tab('tSway', nt);
+  const tVal = tab('tVal', nt), tHue = tab('tHue', nt);
+  const sA = tab('sA', nt), cA = tab('cA', nt), sB = tab('sB', nt), cB = tab('cB', nt);
+  const sC = tab('sC', nt), cC = tab('cC', nt);
+  for (let i = 0; i < nt; i++) {
+    const s = i / (nt - 1);
+    const lag = pulse(t - s * 0.9, period);
+    tRr[i] = (1 - 0.18 * lag + 0.08) * (1 - 0.45 * s);
+    tDrop[i] = -s * (1 + 0.12 * lag);
+    tSway[i] = 0.3 * s ** 1.2;
+    tVal[i] = (0.95 - 0.6 * s) * (0.7 + 0.3 * Math.sin(30 * s - 3 * w)) * dim;
+    tHue[i] = hueAt(0.3 + 0.7 * s) + 0.2 + 0.1 * s;
+    sA[i] = Math.sin(w - 4 * s);
+    cA[i] = Math.cos(w - 4 * s);
+    sB[i] = Math.sin(14 * s - 2 * w);
+    cB[i] = Math.cos(14 * s - 2 * w);
+    sC[i] = Math.sin(w - 3.3 * s);
+    cC[i] = Math.cos(w - 3.3 * s);
+  }
   for (let k = 0; k < o.nTent; k++) {
     const phi = (k * TAU) / o.nTent;
     const cphi = Math.cos(phi);
     const sphi = Math.sin(phi);
     const len = 2.4 * (0.85 + 0.15 * Math.sin(2.3 * k));
+    const s1 = Math.sin(1.3 * k), c1 = Math.cos(1.3 * k);
+    const s2 = Math.sin(k), c2 = Math.cos(k);
+    const s3 = Math.sin(1.7 * k), c3 = Math.cos(1.7 * k);
     for (let i = 0; i < nt; i++) {
-      const s = i / (nt - 1);
-      const lag = pulse(t - s * 0.9, period);
-      const rr = (1 - 0.18 * lag + 0.08) * (1 - 0.45 * s);
-      const sway = 0.3 * s ** 1.2;
-      const x = rr * cphi + sway * Math.sin(w - 4 * s + 1.3 * k) + 0.04 * Math.sin(14 * s - 2 * w + k);
-      const z = rr * sphi + sway * Math.cos(w - 3.3 * s + 1.7 * k);
-      project(cam, x, -s * len * (1 + 0.12 * lag), z);
+      // sway * sin(w - 4s + 1.3k) + 0.04 * sin(14s - 2w + k), and
+      // sway * cos(w - 3.3s + 1.7k)
+      const x = tRr[i] * cphi + tSway[i] * (sA[i] * c1 + cA[i] * s1) + 0.04 * (sB[i] * c2 + cB[i] * s2);
+      const z = tRr[i] * sphi + tSway[i] * (cC[i] * c3 - sC[i] * s3);
+      project(cam, x, tDrop[i] * len, z);
       sx[i] = out[0];
       sy[i] = out[1];
       sz[i] = out[2];
     }
     for (let i = 0; i < nt; i++) {
-      const s = i / (nt - 1);
-      const g = s > 0.88 ? G.tick : strokeAt(sx, sy, i, nt);
-      const val = (0.95 - 0.6 * s) * (0.7 + 0.3 * Math.sin(30 * s - 3 * w)) * dim;
+      const g = i / (nt - 1) > 0.88 ? G.tick : strokeAt(sx, sy, i, nt);
       out[0] = sx[i];
       out[1] = sy[i];
-      emit(sz[i] + back, g, hueAt(0.3 + 0.7 * s) + 0.2 + 0.1 * s, 0.6, val);
+      emit(sz[i] + back, g, tHue[i], 0.6, tVal[i]);
     }
   }
 
@@ -339,6 +416,35 @@ export function jelly(grid: Grid, t: number, o: JellyOpts) {
       grid.plot(out[0], out[1], out[2] + back, g, hue + 0.5 + sp.sh, 0.35, v * dim);
     }
   }
+}
+
+// The rings' three layers, inside out: a dotted fill, then o, then a frilly O.
+const RING_R = [0.1, 0.165, 0.24];
+const RING_G = [G.dot, G.o, G.O];
+const RING_S = [0.4, 0.65, 0.7];
+const RING_V = [0.55, 0.9, 1];
+
+/** Per-point noise for the moon bell, with cos and sin of it times TAU:
+ * stable per point, so cached per mesh size. */
+const speckles = new Map<number, Float64Array>();
+function speckle(nu: number, nph: number) {
+  const key = nu * 1024 + nph;
+  let a = speckles.get(key);
+  if (!a) {
+    if (speckles.size > 64) speckles.clear();
+    a = new Float64Array(nu * nph * 3);
+    for (let iu = 0; iu < nu; iu++) {
+      for (let k = 0; k < nph; k++) {
+        const n = hash(iu * 977.1 + k * 3.7);
+        const o = (iu * nph + k) * 3;
+        a[o] = n;
+        a[o + 1] = Math.cos(n * TAU);
+        a[o + 2] = Math.sin(n * TAU);
+      }
+    }
+    speckles.set(key, a);
+  }
+  return a;
 }
 
 export function moonJelly(grid: Grid, t: number, o: JellyOpts) {
@@ -364,6 +470,10 @@ export function moonJelly(grid: Grid, t: number, o: JellyOpts) {
   const canal2 = Math.max(1, Math.round(canal / 2));
   const canal4 = Math.max(1, Math.round(canal / 4));
   const beatPh = (((t / period) % 1) + 1) % 1;
+  const { rc, rs } = turned(cam, R, nph);
+  const noise = speckle(nu, nph);
+  const sm = Math.sin(t * 1.8);
+  const cm = Math.cos(t * 1.8);
   for (let iu = 0; iu < nu; iu++) {
     const u = 0.02 + (0.98 * iu) / (nu - 1);
     const su = Math.sin((u * Math.PI) / 2);
@@ -376,22 +486,19 @@ export function moonJelly(grid: Grid, t: number, o: JellyOpts) {
     const ripple = 0.32 * Math.exp(-rd * rd) * (1 - beatPh);
     const ringCanal = Math.abs(u - 0.88) < 0.03 ? 0.28 : 0;
     const lines = 0.07 * Math.sin(u * 46 - w * 0.5);
+    const scallop = 0.035 * u ** 6;
     for (let k = 0; k < nph; k++) {
-      const cp = R.c[k];
-      const sp = R.s[k];
-      const r = A * su * (1 + 0.035 * u ** 6 * R.c16[k]);
-      const px = r * cp;
-      const pz = r * sp;
-      const nx = px / (A * A);
-      const nz = pz / (A * A);
-      const nl = Math.sqrt(nx * nx + ny0 * ny0 + nz * nz) || 1;
-      const { diff, rim } = shade(cam, nx / nl, ny0 / nl, nz / nl);
+      const r = A * su * (1 + scallop * R.c16[k]);
+      const nr = r / (A * A);
+      const nl = Math.sqrt(nr * nr + ny0 * ny0) || 1;
+      bellPoint(cam, r, rc[k], rs[k], py, nr / nl, ny0 / nl);
       const canals = k % canal === 0 ? 0.26 : u > 0.5 && k % canal2 === 0 ? 0.18 : u > 0.72 && k % canal4 === 0 ? 0.11 : 0;
-      const n = hash(iu * 977.1 + k * 3.7); // stable per point
-      const mottle = 0.8 + 0.4 * (n - 0.5) + 0.08 * Math.sin(t * 1.8 + n * TAU);
+      const ni = (iu * nph + k) * 3;
+      const n = noise[ni]; // stable per point
+      // 0.08 * sin(1.8t + n*TAU), by the angle-sum rule
+      const mottle = 0.8 + 0.4 * (n - 0.5) + 0.08 * (sm * noise[ni + 1] + cm * noise[ni + 2]);
       const lum = clamp01((0.1 + 0.28 * diff + 0.75 * rim) * mottle + edge + canals + ringCanal + ripple + lines);
-      project(cam, px, py, pz);
-      const hh = hue + 0.12 * py + 0.06 * (cp * cw - sp * sw);
+      const hh = hue + 0.12 * py + 0.06 * (R.c[k] * cw - R.s[k] * sw);
       if (n > 0.991 && u > 0.15) {
         // a glowing speck, twinkling on its own clock
         const tw = 0.6 + 0.4 * Math.sin(t * 2.6 + n * 400);
@@ -419,34 +526,46 @@ export function moonJelly(grid: Grid, t: number, o: JellyOpts) {
       const shimmer = 0.8 + 0.2 * Math.sin(6 * th - 2 * w);
       // They sit inside the glassy bell but glow through it, so they are
       // drawn in front of its surface.
-      for (const [rr, g, s, v] of [
-        [0.1, G.dot, 0.4, 0.55],
-        [0.165, G.o, 0.65, 0.9],
-        [0.24 * frill, G.O, 0.7, 1],
-      ] as const) {
-        project(cam, gx + rr * Math.cos(th), gy, gz + rr * Math.sin(th));
-        emit(out[2] + back - 1, g, hueRing + (rr - 0.16) * 0.6, s, glow * shimmer * v * dim);
+      const cth = Math.cos(th);
+      const sth = Math.sin(th);
+      for (let L = 0; L < 3; L++) {
+        const rr = L === 2 ? 0.24 * frill : RING_R[L];
+        project(cam, gx + rr * cth, gy, gz + rr * sth);
+        emit(out[2] + back - 1, RING_G[L], hueRing + (rr - 0.16) * 0.6, RING_S[L], glow * shimmer * RING_V[L] * dim);
       }
     }
   }
 
   oralArms(cam, emit, hueAt, t, o, w, 0.75, 0.16, 0.35);
 
-  // -- fringe: many short tentacles round the rim, lagging the pulse
+  // -- fringe: many short tentacles round the rim, lagging the pulse. As with
+  // the classic tentacles, the parts every tentacle shares are done once.
   const nf = clampN((scale * 0.5 * 3) / CH, 4, 40);
   scratch(nf);
+  const fRr = tab('fRr', nf), fDrop = tab('fDrop', nf), fHue = tab('fHue', nf);
+  const fSd = tab('fSd', nf), fCd = tab('fCd', nf), fSe = tab('fSe', nf), fCe = tab('fCe', nf);
+  for (let i = 0; i < nf; i++) {
+    const s = i / (nf - 1);
+    const lag = pulse(t - 0.25 - s * 0.6, period);
+    fRr[i] = 1.25 * (1 - 0.16 * lag) * (1 + 0.08 * s * (1 - lag));
+    fDrop[i] = -s * (1 + 0.3 * lag);
+    fHue[i] = hueAt(0.4 + 0.6 * s) + 0.12;
+    fSd[i] = 0.06 * s * Math.sin(w - 3 * s);
+    fCd[i] = 0.06 * s * Math.cos(w - 3 * s);
+    fSe[i] = Math.sin(14 * s - w * 2);
+    fCe[i] = Math.cos(14 * s - w * 2);
+  }
   for (let k = 0; k < o.nTent; k++) {
     const phi = (k * TAU) / o.nTent;
     const cphi = Math.cos(phi);
     const sphi = Math.sin(phi);
     // alternate long and short, so the fringe reads as a layered curtain
     const len = (k % 2 ? 0.26 : 0.4) + 0.12 * hash(k + 0.5);
+    const s7 = Math.sin(k * 0.7), c7 = Math.cos(k * 0.7);
+    const sk = Math.sin(k), ck = Math.cos(k);
     for (let i = 0; i < nf; i++) {
-      const s = i / (nf - 1);
-      const lag = pulse(t - 0.25 - s * 0.6, period);
-      const rr = 1.25 * (1 - 0.16 * lag) * (1 + 0.08 * s * (1 - lag));
-      const sway = 0.06 * s * Math.sin(w - 3 * s + k * 0.7);
-      project(cam, rr * cphi + sway, -s * len * (1 + 0.3 * lag), rr * sphi + sway);
+      const sway = fSd[i] * c7 + fCd[i] * s7; // 0.06s * sin(w - 3s + 0.7k)
+      project(cam, fRr[i] * cphi + sway, fDrop[i] * len, fRr[i] * sphi + sway);
       sx[i] = out[0];
       sy[i] = out[1];
       sz[i] = out[2];
@@ -455,10 +574,10 @@ export function moonJelly(grid: Grid, t: number, o: JellyOpts) {
       const s = i / (nf - 1);
       const tip = i === nf - 1;
       const g = tip ? (k % 3 ? G.dot : G.o) : s > 0.8 ? G.tick : strokeAt(sx, sy, i, nf);
-      const beads = 0.8 + 0.2 * Math.sin(14 * s - w * 2 + k);
+      const beads = 0.8 + 0.2 * (fSe[i] * ck + fCe[i] * sk); // sin(14s - 2w + k)
       out[0] = sx[i];
       out[1] = sy[i];
-      emit(sz[i] + back, g, hueAt(0.4 + 0.6 * s) + 0.12, tip ? 0.3 : 0.5, (tip ? 0.85 : (0.75 - 0.4 * s) * beads) * dim);
+      emit(sz[i] + back, g, fHue[i], tip ? 0.3 : 0.5, (tip ? 0.85 : (0.75 - 0.4 * s) * beads) * dim);
     }
   }
 }
