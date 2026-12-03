@@ -123,33 +123,31 @@ export default function Home() {
             </span>
           </div>
           <div className="home-guide-body">
+            <blockquote className="home-guide-quote">
+              Build something no one wants. Build without purpose, until the act itself becomes the
+              meaning.
+            </blockquote>
             <p>
-              <em>The Beginner’s Guide</em> is a game about a developer who builds strange little
-              rooms for nobody. I wrote about why that is the way out of creative block: build
-              without a point until the act itself becomes the meaning. The canvas is that idea
-              with a brush. Nothing to finish, nobody to show.
+              Maybe you don’t need a story to start. Maybe you just need space, language, and the
+              willingness to be misunderstood.
             </p>
-            <div className="home-feature-foot">
-              <span className="home-feature-links">
-                <a
-                  href="https://www.notion.so/Creating-Without-a-Cause-What-The-Beginner-s-Guide-Teaches-Us-About-Escaping-Creative-Paralysis-214d1d71cfeb8024adc0c4e293cd8ad8"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="ptable-link"
-                  style={{ '--link': 'var(--c-template)' } as React.CSSProperties}
-                >
-                  Read
-                </a>
-                <a
-                  href="https://the-beginners-guide.netlify.app"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="ptable-link"
-                  style={{ '--link': 'var(--c-play)' } as React.CSSProperties}
-                >
-                  Open the canvas
-                </a>
-              </span>
+            <div className="home-guide-actions">
+              <a
+                href="https://the-beginners-guide.netlify.app"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="home-guide-btn home-guide-btn-main"
+              >
+                Open the canvas
+              </a>
+              <a
+                href="https://www.notion.so/Creating-Without-a-Cause-What-The-Beginner-s-Guide-Teaches-Us-About-Escaping-Creative-Paralysis-214d1d71cfeb8024adc0c4e293cd8ad8"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="home-guide-btn"
+              >
+                Read
+              </a>
             </div>
           </div>
         </div>
