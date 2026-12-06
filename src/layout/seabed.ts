@@ -1,4 +1,5 @@
 import { CH, CW, G, Grid, TAU, rng, strokeGlyph } from './ascii';
+import type { Current } from './current';
 
 /**
  * The deep-sea floor along the bottom of the screen, in the same letters as
@@ -282,15 +283,27 @@ export function makeSeabed(w: number, h: number): Seabed {
   return { cells, vents, schools, snow };
 }
 
-export function drawSeabed(grid: Grid, sb: Seabed, t: number, w: number, h: number, fade: number) {
+/**
+ * `cur`, the cursor in the water, pushes the snow, bubbles and fish aside and
+ * bends whatever already sways (grass, coral tips) away from it.
+ */
+export function drawSeabed(grid: Grid, sb: Seabed, t: number, w: number, h: number, fade: number,
+  cur?: Current) {
+  const near = cur && cur.on > 0.01;
   for (const f of sb.snow) {
-    const x = f.x * w + 10 * Math.sin((TAU * t) / 12 + f.ph);
-    const y = (((f.y * h + t * f.speed) % h) + h) % h;
+    let x = f.x * w + 10 * Math.sin((TAU * t) / 12 + f.ph);
+    let y = (((f.y * h + t * f.speed) % h) + h) % h;
+    if (near) {
+      const d = cur.push(x, y, 46);
+      x += d[0];
+      y += d[1];
+    }
     grid.plot(x, y, 500, f.v > 0.22 ? G.grave : G.dot, 0.55, 0.35, f.v * fade);
   }
 
   for (const c of sb.cells) {
-    const x = c.amp ? c.x + c.amp * Math.sin(t * 0.7 + c.ph) : c.x;
+    let x = c.amp ? c.x + c.amp * Math.sin(t * 0.7 + c.ph) : c.x;
+    if (near && c.amp) x += cur.push(x, c.y, 10)[0];
     const v = c.tw ? c.v * (1 - c.tw + c.tw * (0.5 + 0.5 * Math.sin(t * 1.7 + c.x * 0.05))) : c.v;
     grid.plot(x, c.y, c.z, c.g, c.h, c.s, v * fade);
   }
@@ -298,8 +311,13 @@ export function drawSeabed(grid: Grid, sb: Seabed, t: number, w: number, h: numb
   for (const vent of sb.vents) {
     for (const b of vent.bubbles) {
       const age = ((t / b.per + b.off) % 1 + 1) % 1;
-      const x = vent.x + 5 * Math.sin(age * 9 + b.wob) * age;
-      const y = vent.y - age * vent.rise;
+      let x = vent.x + 5 * Math.sin(age * 9 + b.wob) * age;
+      let y = vent.y - age * vent.rise;
+      if (near) {
+        const d = cur.push(x, y, 30);
+        x += d[0];
+        y += d[1];
+      }
       const g = age < 0.2 ? G.dot : age < 0.55 ? G.o : G.O;
       grid.plot(x, y, 25, g, 0.53, 0.3, 0.55 * (1 - age * age) * fade);
     }
@@ -310,8 +328,14 @@ export function drawSeabed(grid: Grid, sb: Seabed, t: number, w: number, h: numb
     const cx = ((((s.x0 + s.dir * t * s.speed) % span) + span) % span) - 200;
     const cy = s.y * h + 18 * Math.sin((TAU * t) / 17 + s.x0);
     for (const f of s.fish) {
-      const x = cx + f.dx;
-      const y = cy + f.dy + 4 * Math.sin(t * 2 + f.ph);
+      let x = cx + f.dx;
+      let y = cy + f.dy + 4 * Math.sin(t * 2 + f.ph);
+      if (near) {
+        // fish dart further than snow drifts
+        const d = cur.push(x, y, 60, 170);
+        x += d[0];
+        y += d[1];
+      }
       // "><>" swims right, "<><" swims left
       const head = s.dir > 0 ? G.gt : G.lt;
       const tail = s.dir > 0 ? G.gt : G.lt;

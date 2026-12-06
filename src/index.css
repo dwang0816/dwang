@@ -107,14 +107,30 @@ p {
   margin: 0;
 }
 
+/* Links draw a hairline in under themselves on hover, left to right.
+   Button-like links set their own background, which replaces the line. */
 a {
   color: var(--accent);
   text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
 }
 
 a:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.15em;
+  background-size: 100% 1px;
+}
+
+/* Hover states ease in rather than snap. */
+a,
+button,
+.pfilter,
+.ptable td,
+.wlist li,
+.home-writing li {
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    background-size 0.25s ease;
 }
 
 :focus-visible {

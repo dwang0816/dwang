@@ -145,6 +145,8 @@ export interface JellyOpts {
   sparks: boolean;
   /** 0..1 while spawning; 1 (or omitted) once formed. */
   spawn?: number;
+  /** Screen px the tentacle tips reach towards (the cursor); roots stay put. */
+  lure?: { x: number; y: number };
 }
 
 type Emit = (z: number, g: number, h: number, s: number, v: number) => void;
@@ -357,7 +359,7 @@ export function jelly(grid: Grid, t: number, o: JellyOpts) {
   const tRr = tab('tRr', nt), tDrop = tab('tDrop', nt), tSway = tab('tSway', nt);
   const tVal = tab('tVal', nt), tHue = tab('tHue', nt);
   const sA = tab('sA', nt), cA = tab('cA', nt), sB = tab('sB', nt), cB = tab('cB', nt);
-  const sC = tab('sC', nt), cC = tab('cC', nt);
+  const sC = tab('sC', nt), cC = tab('cC', nt), tReach = tab('tReach', nt);
   for (let i = 0; i < nt; i++) {
     const s = i / (nt - 1);
     const lag = pulse(t - s * 0.9, period);
@@ -372,7 +374,10 @@ export function jelly(grid: Grid, t: number, o: JellyOpts) {
     cB[i] = Math.cos(14 * s - 2 * w);
     sC[i] = Math.sin(w - 3.3 * s);
     cC[i] = Math.cos(w - 3.3 * s);
+    tReach[i] = s ** 1.6;
   }
+  const lx = o.lure?.x ?? 0;
+  const ly = o.lure?.y ?? 0;
   for (let k = 0; k < o.nTent; k++) {
     const phi = (k * TAU) / o.nTent;
     const cphi = Math.cos(phi);
@@ -387,8 +392,8 @@ export function jelly(grid: Grid, t: number, o: JellyOpts) {
       const x = tRr[i] * cphi + tSway[i] * (sA[i] * c1 + cA[i] * s1) + 0.04 * (sB[i] * c2 + cB[i] * s2);
       const z = tRr[i] * sphi + tSway[i] * (cC[i] * c3 - sC[i] * s3);
       project(cam, x, tDrop[i] * len, z);
-      sx[i] = out[0];
-      sy[i] = out[1];
+      sx[i] = out[0] + lx * tReach[i];
+      sy[i] = out[1] + ly * tReach[i];
       sz[i] = out[2];
     }
     for (let i = 0; i < nt; i++) {
@@ -555,6 +560,8 @@ export function moonJelly(grid: Grid, t: number, o: JellyOpts) {
     fSe[i] = Math.sin(14 * s - w * 2);
     fCe[i] = Math.cos(14 * s - w * 2);
   }
+  const flx = o.lure?.x ?? 0;
+  const fly = o.lure?.y ?? 0;
   for (let k = 0; k < o.nTent; k++) {
     const phi = (k * TAU) / o.nTent;
     const cphi = Math.cos(phi);
@@ -566,8 +573,9 @@ export function moonJelly(grid: Grid, t: number, o: JellyOpts) {
     for (let i = 0; i < nf; i++) {
       const sway = fSd[i] * c7 + fCd[i] * s7; // 0.06s * sin(w - 3s + 0.7k)
       project(cam, fRr[i] * cphi + sway, fDrop[i] * len, fRr[i] * sphi + sway);
-      sx[i] = out[0];
-      sy[i] = out[1];
+      const reach = (i / (nf - 1)) ** 1.4 * len;
+      sx[i] = out[0] + flx * reach;
+      sy[i] = out[1] + fly * reach;
       sz[i] = out[2];
     }
     for (let i = 0; i < nf; i++) {
