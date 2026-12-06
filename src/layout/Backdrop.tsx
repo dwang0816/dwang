@@ -155,6 +155,7 @@ export default function Backdrop() {
     const cur = new Current();
     const lureA = { x: 0, y: 0 };
     const lureB = { x: 0, y: 0 };
+    let aqua = 0; // 0..1: eases to 1 while the page is cleared (Jellyfish mode)
 
     const resize = () => {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -184,10 +185,15 @@ export default function Backdrop() {
       const dt = Math.min(0.1, Math.max(0, t - sceneT));
       sceneT = t;
       cur.step(t, dt);
+      const cleared = document.documentElement.classList.contains('aquarium');
+      // With the page cleared away, the big ones grow and move in to fill it.
+      aqua = still ? +cleared : aqua + (+cleared - aqua) * (1 - Math.exp(-dt / 0.5));
+      const a = aqua * aqua * (3 - 2 * aqua);
+      const mix = (from: number, to: number) => from + (to - from) * a;
 
       // On phones the floor sits right behind panel text, so keep it quieter,
       // unless the page has been cleared away to watch the jellyfish.
-      const quiet = narrow && !document.documentElement.classList.contains('aquarium');
+      const quiet = narrow && !cleared;
       drawSeabed(grid, seabed, t, w, h, ease * (quiet ? 0.6 : 1), cur);
       cur.draw(grid, t);
 
@@ -218,11 +224,15 @@ export default function Backdrop() {
       // (HUE_STEP), so every beat sends a very different colour down the body.
       // Wide screens: one in each side margin, clear of the content.
       // Otherwise: the classic one alone, centred behind the content.
+      // In Jellyfish mode there is no content to keep clear of, so they grow
+      // and the side pair moves in from the margins.
       const gutter = (w - CONTENT) / 2;
       const sides = gutter >= 250;
-      const big = sides ? Math.min(gutter * 0.4, h * 0.17) : scale;
+      const big = sides
+        ? mix(Math.min(gutter * 0.4, h * 0.17), Math.min(w * 0.12, h * 0.26))
+        : mix(scale, Math.min(h * 0.27, w * (narrow ? 0.4 : 0.26)));
       const thrust = h * 0.035 * pulse(t - 0.4, BEAT);
-      const ax = (sides ? gutter / 2 : w * 0.5) + 12 * Math.sin((TAU * t) / 31);
+      const ax = (sides ? mix(gutter / 2, w * 0.3) : w * 0.5) + 12 * Math.sin((TAU * t) / 31);
       const ay = Math.max(h * 0.09, 30) + big * 1.1 - thrust + 10 * Math.sin((TAU * t) / 23);
       reachFor(lureA, cur, ax, ay + big * 1.6, big, dt);
       jelly(grid, t, {
@@ -242,8 +252,8 @@ export default function Backdrop() {
         lure: lureA,
       });
       if (sides) {
-        const moon = Math.min(gutter * 0.34, h * 0.16);
-        const bx = w - gutter / 2 + 12 * Math.sin((TAU * t) / 27);
+        const moon = mix(Math.min(gutter * 0.34, h * 0.16), Math.min(w * 0.1, h * 0.22));
+        const bx = mix(w - gutter / 2, w * 0.7) + 12 * Math.sin((TAU * t) / 27);
         const by = h * 0.3 + h * 0.06 * Math.sin((TAU * t) / 37) - h * 0.03 * pulse(t - 0.3, MOON_BEAT);
         reachFor(lureB, cur, bx, by + moon * 0.6, moon, dt);
         moonJelly(grid, t, {
@@ -329,6 +339,11 @@ export default function Backdrop() {
       }
     };
     const watchdog = still ? 0 : window.setInterval(revive, 1000);
+    // A still frame has no loop to pick up Jellyfish mode, so redraw on it.
+    const modeWatch = new MutationObserver(() => {
+      if (still) draw();
+    });
+    modeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     const onResize = () => {
       resize();
       if (still) draw();
@@ -375,6 +390,7 @@ export default function Backdrop() {
       cancelAnimationFrame(raf);
       clearInterval(fallback);
       clearInterval(watchdog);
+      modeWatch.disconnect();
       window.removeEventListener('resize', onResize);
       for (const e of wake) window.removeEventListener(e, revive);
       document.removeEventListener('visibilitychange', revive);
