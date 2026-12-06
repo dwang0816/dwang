@@ -185,8 +185,10 @@ export default function Backdrop() {
       sceneT = t;
       cur.step(t, dt);
 
-      // On phones the floor sits right behind panel text, so keep it quieter.
-      drawSeabed(grid, seabed, t, w, h, ease * (narrow ? 0.6 : 1), cur);
+      // On phones the floor sits right behind panel text, so keep it quieter,
+      // unless the page has been cleared away to watch the jellyfish.
+      const quiet = narrow && !document.documentElement.classList.contains('aquarium');
+      drawSeabed(grid, seabed, t, w, h, ease * (quiet ? 0.6 : 1), cur);
       cur.draw(grid, t);
 
       swarm.forEach((d, i) => {

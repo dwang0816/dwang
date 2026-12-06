@@ -119,3 +119,96 @@
     display: none;
   }
 }
+
+/* -- Jellyfish: clear the page away, leaving the sea ---------------------- */
+
+.masthead-swim {
+  order: 3; /* after the nav on wide screens */
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  color: var(--accent);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.masthead-swim:hover {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.masthead-swim[aria-pressed='true'] {
+  margin-left: auto;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+main,
+.footer {
+  transition:
+    opacity 0.45s ease,
+    visibility 0s;
+}
+
+html.aquarium {
+  overflow: hidden;
+}
+
+html.aquarium main,
+html.aquarium .footer {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.45s ease,
+    visibility 0s 0.45s;
+}
+
+html.aquarium .masthead {
+  background: transparent;
+  border-color: transparent;
+  backdrop-filter: none;
+}
+
+html.aquarium .masthead-nav,
+html.aquarium .masthead-toggle {
+  display: none;
+}
+
+.swim-hint {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 28px;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--ink-faint);
+  pointer-events: none;
+  animation: swim-hint 4.5s ease forwards;
+}
+
+@keyframes swim-hint {
+  0%,
+  10% {
+    opacity: 0;
+  }
+  25%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .masthead-swim {
+    order: 0;
+    margin-left: auto;
+  }
+
+  .masthead-swim + .masthead-toggle {
+    margin-left: 0;
+  }
+}
