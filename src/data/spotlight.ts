@@ -52,6 +52,8 @@ const WORLDSIM_READ =
   'https://www.notion.so/WorldSim-an-idle-fantasy-world-built-by-prompting-AI-432d1d71cfeb81caa01ae1e1837567af';
 const CLIPPING_READ =
   'https://www.notion.so/AI-Run-Short-Form-Clipping-Pipeline-Case-Study-Nov-Dec-2026-432d1d71cfeb81b0824cc8a81773cf11';
+const GRAILS_READ =
+  'https://www.notion.so/Chasing-Grails-a-self-updating-drop-tracker-with-a-Vercel-site-Claude-scheduled-tasks-and-a-Discor-433d1d71cfeb812dbdc4d8beb57f16f5';
 const HABITS_READ =
   'https://www.notion.so/Building-a-self-updating-weekly-recap-for-a-two-person-habit-tracker-433d1d71cfeb81f7ba42cfdeddf3f783';
 const ORDERS_READ =
@@ -60,6 +62,30 @@ const GUIDE_READ =
   'https://www.notion.so/Creating-Without-a-Cause-What-The-Beginner-s-Guide-Teaches-Us-About-Escaping-Creative-Paralysis-214d1d71cfeb8024adc0c4e293cd8ad8';
 
 export const spotlights: Spotlight[] = [
+  {
+    id: 'chasing-grails',
+    title: 'Chasing Grails',
+    accent: 'var(--c-template)',
+    tags: [
+      { label: 'Scheduled task', color: 'var(--c-template)' },
+      { label: 'Discord webhook', color: 'var(--c-early)' },
+    ],
+    quote: 'The scheduled task writes data, never UI code.',
+    body: 'Trading-card drops sell out in minutes. Twice a day a Claude scheduled task reads stores, X and price data, updates the site’s data files, and posts a summary to Discord.',
+    media: {
+      kind: 'image',
+      src: '/chasing-grails.webp',
+      width: 800,
+      height: 590,
+      alt: 'Chasing Grails home page: deals ranked by tier, such as Legendary and Epic, with prices against MSRP and market.',
+      href: 'https://chasing-grails.vercel.app',
+      position: 'left top',
+    },
+    actions: [
+      { label: 'Open the site', href: 'https://chasing-grails.vercel.app', main: true },
+      { label: 'Read', href: GRAILS_READ },
+    ],
+  },
   {
     id: 'habit-recap',
     title: 'A self-updating weekly recap',
