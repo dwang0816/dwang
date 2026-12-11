@@ -9,7 +9,7 @@ export interface Article {
 
 export const articles: Article[] = [
   {
-    title: 'Chasing Grails: a trading-card drop tracker',
+    title: 'Chasing Grails: a trading-card drop tracker that updates itself',
     date: '2026-12-11',
     readTime: '9 min',
     summary:
@@ -18,7 +18,7 @@ export const articles: Article[] = [
     where: 'Notion',
   },
   {
-    title: 'A weekly recap for a two-person habit tracker',
+    title: 'The weekly recap that got us to actually read our workout log',
     date: '2026-12-11',
     readTime: '7 min',
     summary:
@@ -27,7 +27,7 @@ export const articles: Article[] = [
     where: 'Notion',
   },
   {
-    title: 'Incoming Orders: a package tracker',
+    title: 'Incoming Orders: my shopping app was missing 4 of my 10 packages',
     date: '2026-12-10',
     readTime: '3 min',
     summary:
@@ -36,7 +36,7 @@ export const articles: Article[] = [
     where: 'Notion',
   },
   {
-    title: 'WorldSim: an idle fantasy world',
+    title: 'WorldSim: an ant farm with ten worlds and God at the top',
     date: '2026-12-10',
     readTime: '7 min',
     summary:
@@ -45,7 +45,7 @@ export const articles: Article[] = [
     where: 'Notion',
   },
   {
-    title: 'A short-form clipping pipeline',
+    title: '278 clips, $47.60, and what actually got views',
     date: '2026-12-10',
     readTime: '8 min',
     summary:
