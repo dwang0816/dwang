@@ -65,13 +65,13 @@ export const spotlights: Spotlight[] = [
   {
     id: 'chasing-grails',
     title: 'Chasing Grails',
-    accent: 'var(--c-template)',
+    accent: 'var(--c-personal)',
     tags: [
-      { label: 'Scheduled task', color: 'var(--c-template)' },
-      { label: 'Discord webhook', color: 'var(--c-early)' },
+      { label: 'Trading cards', color: 'var(--c-personal)' },
+      { label: 'Article', color: 'var(--ink-dim)' },
     ],
-    quote: 'The scheduled task writes data, never UI code.',
-    body: 'Trading-card drops sell out in minutes. Twice a day a Claude scheduled task reads stores, X and price data, updates the site’s data files, and posts a summary to Discord.',
+    quote: 'What can I buy right now, and is the price any good?',
+    body: 'Trading-card drops, drawings, restocks and deals in one place, updated twice a day.',
     media: {
       kind: 'image',
       src: '/chasing-grails.webp',
@@ -88,14 +88,14 @@ export const spotlights: Spotlight[] = [
   },
   {
     id: 'habit-recap',
-    title: 'A self-updating weekly recap',
-    accent: 'var(--c-personal)',
+    title: 'Weekly exercise recap',
+    accent: 'var(--c-template)',
     tags: [
-      { label: 'Scheduled agent', color: 'var(--c-personal)' },
-      { label: 'Article', color: 'var(--c-template)' },
+      { label: 'Fitness', color: 'var(--c-template)' },
+      { label: 'Article', color: 'var(--ink-dim)' },
     ],
-    quote: 'Lead with the conclusion, then the action, then the evidence.',
-    body: 'Two people log exercise in a shared Google Sheet. Every week a Claude agent reads the log, does the math, and rewrites a one-page recap of what happened and what to do next.',
+    quote: 'Are we still doing the basics?',
+    body: 'A shared exercise log that turns into a one-page recap every week.',
     media: {
       kind: 'week',
       label: 'Partner A',
@@ -114,11 +114,11 @@ export const spotlights: Spotlight[] = [
     title: 'Incoming Orders',
     accent: 'var(--c-client)',
     tags: [
-      { label: 'Claude artifact', color: 'var(--c-client)' },
-      { label: 'Article', color: 'var(--c-template)' },
+      { label: 'Shopping', color: 'var(--c-client)' },
+      { label: 'Article', color: 'var(--ink-dim)' },
     ],
-    quote: 'Every open order on one road, in the order it lands.',
-    body: 'My shopping app was tracking 6 of my 10 orders. Claude now reads my email, linked accounts and carrier tracking, and keeps one page of what lands when, what needs attention, and preorders by month.',
+    quote: 'I had no single view of what was coming.',
+    body: 'Every package I’m waiting on, from every store, on one road in the order it lands.',
     media: {
       kind: 'image',
       src: '/incoming-orders.webp',
@@ -136,10 +136,10 @@ export const spotlights: Spotlight[] = [
     accent: 'var(--c-early)',
     tags: [
       { label: 'Play', color: 'var(--c-play)' },
-      { label: 'Built by prompting', color: 'var(--c-template)' },
+      { label: 'Game', color: 'var(--c-early)' },
     ],
-    quote: 'A fantasy world that runs itself, built by talking to an AI.',
-    body: 'Villagers farm and trade across 50 towns while adventurer parties climb ten stacked worlds toward the Throne of God. The code and all 410 models came from plain-English requests to Claude Code, driving Unity and Blender.',
+    quote: 'Think of an ant farm in a fantasy world.',
+    body: 'An idle game you watch: villagers, adventurer parties and ten stacked worlds of bosses.',
     media: {
       kind: 'image',
       src: '/worldsim.webp',
@@ -155,14 +155,14 @@ export const spotlights: Spotlight[] = [
   },
   {
     id: 'clipping',
-    title: 'An AI-run clipping pipeline',
+    title: 'Short-form clipping pipeline',
     accent: 'var(--c-contract)',
     tags: [
-      { label: 'Agents', color: 'var(--c-contract)' },
-      { label: 'Case study', color: 'var(--c-template)' },
+      { label: 'Video', color: 'var(--c-contract)' },
+      { label: 'Case study', color: 'var(--ink-dim)' },
     ],
     quote: 'Pick the name before the payout.',
-    body: 'Claude agents find paid brand campaigns, cut clips from approved footage, check them, post to 11 accounts and submit them for payment. I steer from a dashboard.',
+    body: 'Clips from paid brand campaigns, posted to 11 accounts on TikTok, Instagram, YouTube and Facebook.',
     media: {
       kind: 'stats',
       stats: [

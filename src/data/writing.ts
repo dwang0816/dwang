@@ -9,47 +9,47 @@ export interface Article {
 
 export const articles: Article[] = [
   {
-    title: 'Chasing Grails: a self-updating drop tracker with a Vercel site, Claude scheduled tasks and a Discord webhook',
+    title: 'Chasing Grails: a trading-card drop tracker',
     date: '2026-12-11',
     readTime: '9 min',
     summary:
-      'A Claude scheduled task refreshes a trading-card drop tracker twice a day and posts a summary to Discord through a webhook. The three parts, the rules that keep the data trustworthy, and what broke along the way.',
+      'How I built a site that tracks trading-card drops and deals and updates itself twice a day.',
     url: 'https://www.notion.so/Chasing-Grails-a-self-updating-drop-tracker-with-a-Vercel-site-Claude-scheduled-tasks-and-a-Discor-433d1d71cfeb812dbdc4d8beb57f16f5',
     where: 'Notion',
   },
   {
-    title: 'Building a self-updating weekly recap for a two-person habit tracker',
+    title: 'A weekly recap for a two-person habit tracker',
     date: '2026-12-11',
     readTime: '7 min',
     summary:
-      'A Claude agent reads a shared exercise log every week, does the math, and rewrites a one-page recap. How the pipeline works, the rules that keep it honest, and the redesign after the first version was hard to read.',
+      'Turning a shared exercise log into a one-page weekly recap, and redesigning it after the first version was hard to read.',
     url: 'https://www.notion.so/Building-a-self-updating-weekly-recap-for-a-two-person-habit-tracker-433d1d71cfeb81f7ba42cfdeddf3f783',
     where: 'Notion',
   },
   {
-    title: 'Incoming Orders: a package tracker built as a Claude artifact',
+    title: 'Incoming Orders: a package tracker',
     date: '2026-12-10',
     readTime: '3 min',
     summary:
-      'My shopping app was tracking 6 of my 10 orders. Claude now reads my email, linked accounts and carrier tracking, and keeps one page of what lands when.',
+      'One page for every order I’m waiting on, across every store I buy from.',
     url: 'https://www.notion.so/Incoming-Orders-a-package-tracker-built-as-a-Claude-artifact-432d1d71cfeb81d89532c11c1cf8a62d',
     where: 'Notion',
   },
   {
-    title: 'WorldSim: an idle fantasy world built by prompting AI',
+    title: 'WorldSim: an idle fantasy world',
     date: '2026-12-10',
     readTime: '7 min',
     summary:
-      'An idle simulation of villagers, adventurer parties and ten stacked worlds, built in Unity and Blender by Claude Code from plain-English requests. What it is, how it was built, and the lessons learned.',
+      'A game you watch instead of play, and how it was built.',
     url: 'https://www.notion.so/WorldSim-an-idle-fantasy-world-built-by-prompting-AI-432d1d71cfeb81caa01ae1e1837567af',
     where: 'Notion',
   },
   {
-    title: 'AI-Run Short-Form Clipping Pipeline: a case study',
+    title: 'A short-form clipping pipeline: case study',
     date: '2026-12-10',
     readTime: '8 min',
     summary:
-      'Claude agents find paid brand campaigns, cut clips from approved footage, check them, post to 11 accounts and submit them for payment. The process, the results, and why the subject’s name matters more than the payout.',
+      'A month of running a small clipping business across 11 accounts, and what actually got views.',
     url: 'https://www.notion.so/AI-Run-Short-Form-Clipping-Pipeline-Case-Study-Nov-Dec-2026-432d1d71cfeb81b0824cc8a81773cf11',
     where: 'Notion',
   },
