@@ -134,113 +134,6 @@
   margin: 0;
 }
 
-/* The Beginner's Guide: screenshot beside the text */
-.home-guide {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  margin-bottom: 16px;
-}
-
-.home-guide-shot {
-  display: block;
-  background: #232323;
-  border-bottom: 1px solid var(--edge);
-}
-
-.home-guide-shot img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 800 / 506;
-  object-fit: cover;
-}
-
-/* Featured: a glow in its category colour sets it apart from the other panels. */
-.home-guide.panel {
-  border-color: color-mix(in srgb, var(--c-play) 40%, var(--edge));
-  box-shadow: 0 0 48px -16px color-mix(in srgb, var(--c-play) 45%, transparent);
-}
-
-.home-guide-text {
-  display: flex;
-  flex-direction: column;
-}
-
-.home-guide-head {
-  box-shadow: none;
-  padding-inline: 24px;
-}
-
-.home-guide-head h2 {
-  font-size: 1.5rem;
-}
-
-.home-guide-body {
-  flex: 1;
-  padding: 22px 24px 26px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 18px;
-  color: var(--ink-dim);
-  font-size: 1.02rem;
-}
-
-.home-guide-body p {
-  max-width: 56ch;
-}
-
-.home-guide-body em {
-  color: var(--ink);
-  font-style: normal;
-  font-weight: 500;
-}
-
-.home-guide-quote {
-  margin: 0;
-  padding-left: 16px;
-  border-left: 3px solid var(--c-play);
-  color: var(--ink);
-  font-size: 1.3rem;
-  line-height: 1.4;
-  font-weight: 500;
-  max-width: 34ch;
-}
-
-.home-guide-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.home-guide-btn {
-  display: inline-block;
-  font-family: var(--mono);
-  font-size: 13px;
-  font-weight: 500;
-  padding: 9px 18px;
-  border-radius: 6px;
-  border: 1px solid color-mix(in srgb, var(--c-template) 60%, transparent);
-  background: color-mix(in srgb, var(--c-template) 10%, transparent);
-  color: var(--c-template);
-}
-
-.home-guide-btn:hover {
-  background: color-mix(in srgb, var(--c-template) 22%, transparent);
-  text-decoration: none;
-}
-
-.home-guide-btn-main {
-  border-color: var(--c-play);
-  background: var(--c-play);
-  color: #0c0c10;
-  font-weight: 600;
-}
-
-.home-guide-btn-main:hover {
-  background: color-mix(in srgb, var(--c-play) 82%, #fff);
-}
-
 .home-section + .home-section {
   margin-top: 16px;
 }
@@ -296,22 +189,6 @@
   .home-latest-item + .home-latest-item {
     border-top: 0;
     border-left: 1px solid var(--edge);
-  }
-
-  .home-guide {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    min-height: 400px;
-  }
-
-  .home-guide-shot {
-    border-bottom: 0;
-    border-right: 1px solid var(--edge);
-    align-self: stretch;
-  }
-
-  .home-guide-shot img {
-    height: 100%;
-    aspect-ratio: auto;
   }
 }
 

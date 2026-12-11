@@ -1,0 +1,289 @@
+/* Featured carousel on the home page. --spot is the active slide's colour. */
+.spot {
+  --spot: var(--c-play);
+  --panel-accent: var(--spot);
+  position: relative;
+  margin-bottom: 16px;
+  border-color: color-mix(in srgb, var(--spot) 40%, var(--edge));
+  box-shadow: 0 0 48px -16px color-mix(in srgb, var(--spot) 45%, transparent);
+  transition:
+    border-color 0.6s ease,
+    box-shadow 0.6s ease;
+}
+
+.spot-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.spot-track::-webkit-scrollbar {
+  display: none;
+}
+
+.spot-slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.spot-shot {
+  display: block;
+  background: #18181d;
+  border-bottom: 1px solid var(--edge);
+}
+
+.spot-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+
+/* A slide without a screenshot shows its numbers instead. */
+.spot-stats {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  padding: 28px 24px;
+  background:
+    radial-gradient(
+      120% 90% at 0% 0%,
+      color-mix(in srgb, var(--spot) 16%, transparent),
+      transparent 70%
+    ),
+    #18181d;
+}
+
+.spot-stats dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 16px;
+  margin: 0;
+}
+
+.spot-stats div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 4px;
+  padding-left: 12px;
+  border-left: 2px solid color-mix(in srgb, var(--spot) 55%, transparent);
+}
+
+.spot-stats dt {
+  font-size: 0.85rem;
+  color: var(--ink-dim);
+}
+
+.spot-stats dd {
+  margin: 0;
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--spot);
+}
+
+.spot-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.spot-head {
+  box-shadow: none;
+  padding-inline: 24px;
+}
+
+.spot-head h2 {
+  font-size: 1.5rem;
+}
+
+.spot-body {
+  flex: 1;
+  padding: 22px 24px 26px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  color: var(--ink-dim);
+  font-size: 1.02rem;
+}
+
+.spot-body p {
+  max-width: 56ch;
+}
+
+.spot-quote {
+  margin: 0;
+  padding-left: 16px;
+  border-left: 3px solid var(--spot);
+  color: var(--ink);
+  font-size: 1.3rem;
+  line-height: 1.4;
+  font-weight: 500;
+  max-width: 34ch;
+}
+
+.spot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.spot-btn {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 9px 18px;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--c-template) 60%, transparent);
+  background: color-mix(in srgb, var(--c-template) 10%, transparent);
+  color: var(--c-template);
+}
+
+.spot-btn:hover {
+  background: color-mix(in srgb, var(--c-template) 22%, transparent);
+  text-decoration: none;
+}
+
+.spot-btn-main {
+  border-color: var(--spot);
+  background: var(--spot);
+  color: #0c0c10;
+  font-weight: 600;
+}
+
+.spot-btn-main:hover {
+  background: color-mix(in srgb, var(--spot) 82%, #fff);
+}
+
+/* Controls: progress dots, a counter, and arrows. */
+.spot-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--edge);
+}
+
+.spot-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.spot-dot {
+  position: relative;
+  width: 28px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* The bar itself; the button around it is a larger hit area. */
+.spot-dot::before,
+.spot-dot-fill {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 3px;
+  margin-top: -1.5px;
+  border-radius: 2px;
+}
+
+.spot-dot::before {
+  background: var(--edge-hi);
+  transition: background 0.2s ease;
+}
+
+.spot-dot:hover::before {
+  background: var(--ink-faint);
+}
+
+.spot-dot-fill {
+  background: var(--spot);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+.spot-dot[aria-current='true'] .spot-dot-fill {
+  transform: scaleX(1);
+}
+
+.spot-dot[aria-current='true'] .spot-dot-fill.is-running {
+  animation: spot-fill linear forwards;
+}
+
+@keyframes spot-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.spot-count {
+  font-size: 11px;
+  color: var(--ink-faint);
+}
+
+.spot-arrows {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.spot-arrow {
+  width: 32px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  font-family: var(--mono);
+  font-size: 14px;
+  line-height: 1;
+  color: var(--ink-dim);
+  background: transparent;
+  border: 1px solid var(--edge-hi);
+  border-radius: 6px;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.spot-arrow:hover {
+  color: var(--spot);
+  border-color: color-mix(in srgb, var(--spot) 60%, transparent);
+  background: color-mix(in srgb, var(--spot) 10%, transparent);
+}
+
+@media (min-width: 760px) {
+  .spot-slide {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    min-height: 400px;
+  }
+
+  .spot-shot {
+    border-bottom: 0;
+    border-right: 1px solid var(--edge);
+    align-self: stretch;
+  }
+
+  .spot-shot img {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+}

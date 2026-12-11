@@ -2,6 +2,8 @@ import { Link } from 'react-router-dom';
 import { byCategory, categories, categoryOrder, featured, projects } from '../data/projects';
 import { articles, formatDate } from '../data/writing';
 import ProjectTable from '../components/ProjectTable';
+import SpotlightCarousel from '../components/SpotlightCarousel';
+import { spotlights } from '../data/spotlight';
 import './Home.css';
 
 const recentWriting = [...articles].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4);
@@ -95,63 +97,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section
-        className="panel home-guide"
-        style={{ '--panel-accent': 'var(--c-play)' } as React.CSSProperties}
-      >
-        <a
-          href="https://the-beginners-guide.netlify.app"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="home-guide-shot"
-        >
-          <img
-            src="/beginners-guide.webp"
-            width={800}
-            height={506}
-            loading="lazy"
-            decoding="async"
-            alt="The Beginner's Guide canvas: a white drawing area with a colour swatch, a brush-size slider, and Clear and Save buttons."
-          />
-        </a>
-        <div className="home-guide-text">
-          <div className="panel-head home-guide-head">
-            <h2>The Beginner’s Guide</h2>
-            <span className="tag tag-play">Play</span>
-            <span className="tag" style={{ '--tag': 'var(--c-template)' } as React.CSSProperties}>
-              Thought journal
-            </span>
-          </div>
-          <div className="home-guide-body">
-            <blockquote className="home-guide-quote">
-              Build something no one wants. Build without purpose, until the act itself becomes the
-              meaning.
-            </blockquote>
-            <p>
-              Maybe you don’t need a story to start. Maybe you just need space, language, and the
-              willingness to be misunderstood.
-            </p>
-            <div className="home-guide-actions">
-              <a
-                href="https://the-beginners-guide.netlify.app"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="home-guide-btn home-guide-btn-main"
-              >
-                Open the canvas
-              </a>
-              <a
-                href="https://www.notion.so/Creating-Without-a-Cause-What-The-Beginner-s-Guide-Teaches-Us-About-Escaping-Creative-Paralysis-214d1d71cfeb8024adc0c4e293cd8ad8"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="home-guide-btn"
-              >
-                Read
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
+      <SpotlightCarousel slides={spotlights} />
 
       <section className="panel home-section">
         <div className="panel-head">
