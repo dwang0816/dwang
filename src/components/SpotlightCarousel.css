@@ -47,8 +47,8 @@
   object-fit: cover;
 }
 
-/* A slide without a screenshot shows its numbers instead. */
-.spot-stats {
+/* A slide without a screenshot draws its own visual on a tinted panel. */
+.spot-panel {
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -88,6 +88,80 @@
   font-size: clamp(1.8rem, 4vw, 2.5rem);
   font-weight: 500;
   line-height: 1;
+  color: var(--spot);
+}
+
+/* Week grid: a coloured cell is a day done, a dot is a rest day. */
+.spot-week table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 4px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.spot-week caption {
+  caption-side: bottom;
+  text-align: left;
+  padding: 14px 4px 0;
+}
+
+.spot-week thead th {
+  font-weight: 400;
+  font-size: 11px;
+  color: var(--ink-faint);
+  text-align: center;
+}
+
+.spot-week thead th:first-child {
+  text-align: left;
+  color: var(--spot);
+}
+
+.spot-week tbody th {
+  text-align: left;
+  font-weight: 400;
+  color: var(--ink-dim);
+  padding-right: 4px;
+}
+
+.spot-week td {
+  height: 34px;
+  text-align: center;
+  border-radius: 4px;
+}
+
+.spot-week td.is-done {
+  color: #0c0c10;
+  font-weight: 600;
+  background: color-mix(in srgb, var(--spot) 80%, transparent);
+}
+
+.spot-week td.is-rest {
+  color: var(--ink-faint);
+  background: color-mix(in srgb, var(--ink-faint) 10%, transparent);
+}
+
+.spot-week td.spot-week-total {
+  text-align: left;
+  padding-left: 8px;
+  white-space: nowrap;
+}
+
+.spot-week-total .mono {
+  display: block;
+  font-size: 14px;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.spot-week-change {
+  font-size: 10px;
+  color: var(--ink-faint);
+}
+
+.spot-week-change.is-up {
   color: var(--spot);
 }
 

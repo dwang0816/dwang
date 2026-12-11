@@ -20,6 +20,16 @@ export type SpotlightMedia =
       height: number;
       alt: string;
       href: string;
+      // Which part of the picture to keep when the column crops it, e.g. 'left center'.
+      position?: string;
+    }
+  | {
+      // A week of habits, one row each: a value or '·' (rest) per day, then the week's total.
+      kind: 'week';
+      label: string;
+      days: string[];
+      rows: { habit: string; cells: string[]; total: string; change: string; up?: boolean }[];
+      caption: string;
     }
   | {
       kind: 'stats';
@@ -42,10 +52,58 @@ const WORLDSIM_READ =
   'https://www.notion.so/WorldSim-an-idle-fantasy-world-built-by-prompting-AI-432d1d71cfeb81caa01ae1e1837567af';
 const CLIPPING_READ =
   'https://www.notion.so/AI-Run-Short-Form-Clipping-Pipeline-Case-Study-Nov-Dec-2026-432d1d71cfeb81b0824cc8a81773cf11';
+const HABITS_READ =
+  'https://www.notion.so/Building-a-self-updating-weekly-recap-for-a-two-person-habit-tracker-433d1d71cfeb81f7ba42cfdeddf3f783';
+const ORDERS_READ =
+  'https://www.notion.so/Incoming-Orders-a-package-tracker-built-as-a-Claude-artifact-432d1d71cfeb81d89532c11c1cf8a62d';
 const GUIDE_READ =
   'https://www.notion.so/Creating-Without-a-Cause-What-The-Beginner-s-Guide-Teaches-Us-About-Escaping-Creative-Paralysis-214d1d71cfeb8024adc0c4e293cd8ad8';
 
 export const spotlights: Spotlight[] = [
+  {
+    id: 'habit-recap',
+    title: 'A self-updating weekly recap',
+    accent: 'var(--c-personal)',
+    tags: [
+      { label: 'Scheduled agent', color: 'var(--c-personal)' },
+      { label: 'Article', color: 'var(--c-template)' },
+    ],
+    quote: 'Lead with the conclusion, then the action, then the evidence.',
+    body: 'Two people log exercise in a shared Google Sheet. Every week a Claude agent reads the log, does the math, and rewrites a one-page recap of what happened and what to do next.',
+    media: {
+      kind: 'week',
+      label: 'Partner A',
+      days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+      rows: [
+        { habit: 'Reps', cells: ['20', '·', '·', '·', '·', '·', '100'], total: '120', change: 'was 3 days' },
+        { habit: 'Miles', cells: ['5', '·', '·', '3', '4', '·', '7.5'], total: '19.5', change: 'was 3 mi', up: true },
+        { habit: 'Water', cells: ['✓', '✓', '✓', '✓', '✓', '✓', '✓'], total: '7/7', change: 'same' },
+      ],
+      caption: 'The recap’s day-by-day grid',
+    },
+    actions: [{ label: 'Read', href: HABITS_READ, main: true }],
+  },
+  {
+    id: 'incoming-orders',
+    title: 'Incoming Orders',
+    accent: 'var(--c-client)',
+    tags: [
+      { label: 'Claude artifact', color: 'var(--c-client)' },
+      { label: 'Article', color: 'var(--c-template)' },
+    ],
+    quote: 'Every open order on one road, in the order it lands.',
+    body: 'My shopping app was tracking 6 of my 10 orders. Claude now reads my email, linked accounts and carrier tracking, and keeps one page of what lands when, what needs attention, and preorders by month.',
+    media: {
+      kind: 'image',
+      src: '/incoming-orders.webp',
+      width: 800,
+      height: 443,
+      position: 'left center',
+      alt: 'Incoming Orders road map: open orders as stops on a winding road, each with product photos, a date, a total and a countdown.',
+      href: ORDERS_READ,
+    },
+    actions: [{ label: 'Read', href: ORDERS_READ, main: true }],
+  },
   {
     id: 'worldsim',
     title: 'WorldSim',

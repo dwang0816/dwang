@@ -23,12 +23,51 @@ function SlideMedia({ slide }: { slide: Spotlight }) {
           loading="lazy"
           decoding="async"
           alt={media.alt}
+          style={media.position ? { objectPosition: media.position } : undefined}
         />
       </a>
     );
   }
+  if (media.kind === 'week') {
+    return (
+      <div className="spot-shot spot-panel spot-week">
+        <table>
+          <caption className="kicker">{media.caption}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{media.label}</th>
+              {media.days.map((d) => (
+                <th key={d} scope="col">
+                  {d}
+                </th>
+              ))}
+              <th scope="col">Week</th>
+            </tr>
+          </thead>
+          <tbody>
+            {media.rows.map((r) => (
+              <tr key={r.habit}>
+                <th scope="row">{r.habit}</th>
+                {r.cells.map((c, i) => (
+                  <td key={i} className={c === '·' ? 'is-rest' : 'is-done'}>
+                    {c}
+                  </td>
+                ))}
+                <td className="spot-week-total">
+                  <span className="mono">{r.total}</span>
+                  <span className={r.up ? 'spot-week-change is-up' : 'spot-week-change'}>
+                    {r.change}
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    );
+  }
   return (
-    <div className="spot-shot spot-stats">
+    <div className="spot-shot spot-panel spot-stats">
       <dl>
         {media.stats.map((s) => (
           <div key={s.label}>
