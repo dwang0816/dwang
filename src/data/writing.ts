@@ -18,7 +18,7 @@ export const articles: Article[] = [
     where: 'Notion',
   },
   {
-    title: 'The weekly recap that got us to actually read our workout log',
+    title: 'The weekly recap that finally got us reading our workout log',
     date: '2026-12-11',
     readTime: '7 min',
     summary:
@@ -45,11 +45,11 @@ export const articles: Article[] = [
     where: 'Notion',
   },
   {
-    title: '278 clips, $47.60, and what actually got views',
+    title: '278 clips, $47.60, and what got the views',
     date: '2026-12-10',
     readTime: '8 min',
     summary:
-      'How my clipping pipeline runs across 11 accounts, and what has actually got views.',
+      'How my clipping pipeline runs across 11 accounts, and which clips got views.',
     url: 'https://www.notion.so/AI-Run-Short-Form-Clipping-Pipeline-Case-Study-Nov-Dec-2026-432d1d71cfeb81b0824cc8a81773cf11',
     where: 'Notion',
   },

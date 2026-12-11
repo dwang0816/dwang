@@ -43,7 +43,7 @@ export default function About() {
               town governments, many of them back in Indiana.
             </p>
             <p>
-              Outside work I build tools around the things I actually do: tracking mahjong games,
+              Outside work I build tools around the things I do: tracking mahjong games,
               watching trading-card drops and prices, keeping a family tree, keeping track of
               packages.
             </p>
