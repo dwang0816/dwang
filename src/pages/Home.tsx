@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { byCategory, categories, categoryOrder, featured, projects } from '../data/projects';
+import { byCategory, categories, categoryOrder, projects, recent } from '../data/projects';
 import { articles, formatDate } from '../data/writing';
 import ProjectTable from '../components/ProjectTable';
 import SpotlightCarousel from '../components/SpotlightCarousel';
@@ -8,25 +9,13 @@ import './Home.css';
 
 const recentWriting = [...articles].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4);
 
-const latest = [
-  {
-    name: 'Chasing Grails',
-    url: 'https://chasing-grails.vercel.app',
-    code: 'https://github.com/dwang0816/chasing-grails',
-    stack: ['HTML', 'JSON'],
-    what: 'Where to find trading-card product this week: drops, restocks, drawings, conventions and card shows. Rescanned twice a day.',
-  },
-  {
-    name: 'TCG Forecast',
-    url: 'https://tcg-forecast.vercel.app',
-    code: 'https://github.com/dwang0816/tcg-forecast',
-    stack: ['Next.js', 'Postgres'],
-    what: 'Daily price movers for Pokémon, One Piece and Riftbound cards, with a score for how much to trust each move.',
-  },
-];
+const recentProjects = recent(25);
+const PER_PAGE = 5;
+const pageCount = Math.ceil(recentProjects.length / PER_PAGE);
 
 export default function Home() {
-  const alsoRecent = featured().filter((p) => !latest.some((l) => l.name === p.name));
+  const [page, setPage] = useState(0);
+  const shown = recentProjects.slice(page * PER_PAGE, (page + 1) * PER_PAGE);
 
   return (
     <div className="page home">
@@ -58,56 +47,53 @@ export default function Home() {
         </ul>
       </section>
 
-      <section
-        className="panel home-latest"
-        style={{ '--panel-accent': 'var(--c-personal)' } as React.CSSProperties}
-      >
-        <div className="panel-head">
-          <h2>Latest</h2>
-          <span className="kicker">trading cards</span>
-        </div>
-        <div className="home-latest-grid">
-          {latest.map((f) => (
-            <article key={f.name} className="home-latest-item">
-              <h3>
-                <a href={f.url} target="_blank" rel="noopener noreferrer">
-                  {f.name}
-                </a>
-              </h3>
-              <p>{f.what}</p>
-              <div className="home-feature-foot">
-                <span className="home-feature-stack">
-                  {f.stack.map((s) => (
-                    <span key={s} className="tag">
-                      {s}
-                    </span>
-                  ))}
-                </span>
-                <span className="home-feature-links">
-                  <a href={f.url} target="_blank" rel="noopener noreferrer" className="ptable-link">
-                    Site
-                  </a>
-                  <a href={f.code} target="_blank" rel="noopener noreferrer" className="ptable-link">
-                    Source
-                  </a>
-                </span>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
 
       <SpotlightCarousel slides={spotlights} />
 
       <section className="panel home-section">
         <div className="panel-head">
-          <h2>Also recent</h2>
+          <h2>Recent</h2>
           <span className="kicker">client and personal</span>
           <Link to="/projects" className="panel-more">
             All projects
           </Link>
         </div>
-        <ProjectTable items={alsoRecent} showGroup />
+        <ProjectTable items={shown} showGroup />
+        {pageCount > 1 && (
+          <nav className="home-pager" aria-label="Recent projects pages">
+            <button
+              type="button"
+              className="home-pager-step"
+              onClick={() => setPage(page - 1)}
+              disabled={page === 0}
+            >
+              ← Newer
+            </button>
+            <ol className="home-pager-pages">
+              {Array.from({ length: pageCount }, (_, i) => (
+                <li key={i}>
+                  <button
+                    type="button"
+                    className="home-pager-num mono"
+                    aria-label={`Page ${i + 1}`}
+                    aria-current={i === page ? 'page' : undefined}
+                    onClick={() => setPage(i)}
+                  >
+                    {i + 1}
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <button
+              type="button"
+              className="home-pager-step"
+              onClick={() => setPage(page + 1)}
+              disabled={page === pageCount - 1}
+            >
+              Older →
+            </button>
+          </nav>
+        )}
       </section>
 
       <section className="panel home-section">

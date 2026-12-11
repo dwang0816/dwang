@@ -45,11 +45,11 @@ export const articles: Article[] = [
     where: 'Notion',
   },
   {
-    title: 'A short-form clipping pipeline: case study',
+    title: 'A short-form clipping pipeline',
     date: '2026-12-10',
     readTime: '8 min',
     summary:
-      'A month of running a small clipping business across 11 accounts, and what actually got views.',
+      'How my clipping pipeline runs across 11 accounts, and what has actually got views.',
     url: 'https://www.notion.so/AI-Run-Short-Form-Clipping-Pipeline-Case-Study-Nov-Dec-2026-432d1d71cfeb81b0824cc8a81773cf11',
     where: 'Notion',
   },
@@ -136,7 +136,7 @@ export const articles: Article[] = [
 export const caseStudy = {
   title: 'Automating inventory updates for Hadson Toko',
   summary:
-    'A fully automated inventory pipeline for a local distributor: Azure Data Factory with a self-hosted integration runtime moves data from an on-premises SQL Server into Airtable every hour, with error handling, logging and a six-month maintenance plan.',
+    'An hourly sync that moves a local distributor’s stock levels from an on-premises SQL Server into Airtable, with logging and a maintenance plan.',
   url: 'https://www.notion.so/Case-Study-Automating-Inventory-Updates-for-Hadson-Toko-24bd1d71cfeb80fc9230db9d763d2475',
 };
 

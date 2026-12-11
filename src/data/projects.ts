@@ -23,6 +23,8 @@ export interface Project {
   code?: string;
   /** Shown instead of a link when there is nothing public to open. */
   access?: string;
+  /** A write-up about it, shown as a Read link. */
+  article?: string;
   /** Pulled onto the home page. */
   featured?: boolean;
 }
@@ -410,6 +412,41 @@ export const projects: Project[] = [
     year: 2026,
     url: 'https://chasing-grails.vercel.app',
     code: 'https://github.com/dwang0816/chasing-grails',
+    article:
+      'https://www.notion.so/Chasing-Grails-a-self-updating-drop-tracker-with-a-Vercel-site-Claude-scheduled-tasks-and-a-Discor-433d1d71cfeb812dbdc4d8beb57f16f5',
+    featured: true,
+  },
+  {
+    name: 'Incoming Orders',
+    blurb: 'Every package I’m waiting on, from every store, on one page in the order it lands.',
+    stack: ['HTML'],
+    category: 'personal',
+    year: 2026,
+    access: 'Private',
+    article:
+      'https://www.notion.so/Incoming-Orders-a-package-tracker-built-as-a-Claude-artifact-432d1d71cfeb81d89532c11c1cf8a62d',
+    featured: true,
+  },
+  {
+    name: 'Weekly exercise recap',
+    blurb: 'A shared exercise log that turns into a one-page recap every week.',
+    stack: ['Google Sheets'],
+    category: 'personal',
+    year: 2026,
+    access: 'Private',
+    article:
+      'https://www.notion.so/Building-a-self-updating-weekly-recap-for-a-two-person-habit-tracker-433d1d71cfeb81f7ba42cfdeddf3f783',
+    featured: true,
+  },
+  {
+    name: 'Short-form clipping pipeline',
+    blurb: 'Clips from paid brand campaigns, posted to 11 accounts on TikTok, Instagram, YouTube and Facebook.',
+    stack: ['Python', 'ffmpeg'],
+    category: 'personal',
+    year: 2026,
+    access: 'Private',
+    article:
+      'https://www.notion.so/AI-Run-Short-Form-Clipping-Pipeline-Case-Study-Nov-Dec-2026-432d1d71cfeb81b0824cc8a81773cf11',
     featured: true,
   },
   {
@@ -560,6 +597,17 @@ export const projects: Project[] = [
 
   // ───────────────────────── Play ─────────────────────────
   {
+    name: 'WorldSim',
+    blurb: 'An idle fantasy game you watch: villagers, adventurer parties and ten stacked worlds of bosses.',
+    stack: ['Unity', 'Blender', 'Next.js'],
+    category: 'play',
+    year: 2026,
+    url: 'https://worldsim-henna.vercel.app',
+    article:
+      'https://www.notion.so/WorldSim-an-idle-fantasy-world-built-by-prompting-AI-432d1d71cfeb81caa01ae1e1837567af',
+    featured: true,
+  },
+  {
     name: "We're Not Really Strangers",
     blurb: 'Digital version of the conversation card game, with Original, Honest Dating, Relationship and Family editions.',
     stack: ['Next.js', 'Tailwind'],
@@ -632,6 +680,26 @@ export function byCategory(category: Category): Project[] {
   return projects.filter((p) => p.category === category).sort((a, b) => b.year - a.year);
 }
 
-export function featured(limit = 6): Project[] {
-  return projects.filter((p) => p.featured).sort((a, b) => b.year - a.year).slice(0, limit);
+/**
+ * The most recent projects, for the home page: newest year first, featured
+ * ones leading each year, and the groups taken in turn so one group does not
+ * fill the list.
+ */
+export function recent(limit = 25): Project[] {
+  const years = [...new Set(projects.map((p) => p.year))].sort((a, b) => b - a);
+  const out: Project[] = [];
+  for (const year of years) {
+    for (const isFeatured of [true, false]) {
+      const queues = categoryOrder.map((c) =>
+        projects.filter((p) => p.year === year && p.category === c && !!p.featured === isFeatured),
+      );
+      while (queues.some((q) => q.length)) {
+        for (const q of queues) {
+          const next = q.shift();
+          if (next) out.push(next);
+        }
+      }
+    }
+  }
+  return out.slice(0, limit);
 }

@@ -15,7 +15,7 @@ export default function Writing() {
       <div className="page-head">
         <h1>Writing</h1>
         <span className="kicker">{sorted.length} essays</span>
-        <p>Mostly about making things and staying sharp around AI.</p>
+        <p>Essays on making things, and write-ups of what I build.</p>
       </div>
 
       <section className="panel">

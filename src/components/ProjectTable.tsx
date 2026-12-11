@@ -68,6 +68,11 @@ export default function ProjectTable({
                   Source
                 </a>
               )}
+              {p.article && (
+                <a href={p.article} target="_blank" rel="noopener noreferrer" className="ptable-link">
+                  Read
+                </a>
+              )}
               {!p.url && !p.code && <span className="ptable-access">{p.access ?? 'Offline'}</span>}
               {!p.url && p.code && p.access && <span className="ptable-access">{p.access}</span>}
             </td>

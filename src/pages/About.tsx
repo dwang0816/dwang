@@ -44,13 +44,11 @@ export default function About() {
             </p>
             <p>
               Outside work I build tools around the things I actually do: tracking mahjong games,
-              watching trading-card prices, keeping a family tree. Lately that means leaning hard on
-              AI-assisted development to get from idea to working thing in an evening instead of a
-              month.
+              watching trading-card drops and prices, keeping a family tree, keeping track of
+              packages.
             </p>
             <p>
-              I write occasionally about creativity and about staying sharp in an age where software
-              does more of the thinking.{' '}
+              I write about creativity and about the things I build.{' '}
               <a
                 href="https://www.notion.so/Creating-Without-a-Cause-What-The-Beginner-s-Guide-Teaches-Us-About-Escaping-Creative-Paralysis-214d1d71cfeb8024adc0c4e293cd8ad8"
                 target="_blank"

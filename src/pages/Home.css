@@ -70,68 +70,64 @@
   --tag: var(--ink);
 }
 
-/* Latest: two projects in one panel */
-.home-latest {
-  margin-bottom: 16px;
-}
-
-.home-latest-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.home-latest-item {
+/* Recent: five projects a page. */
+.home-pager {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 14px 16px 16px;
-}
-
-.home-latest-item + .home-latest-item {
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 16px;
   border-top: 1px solid var(--edge);
 }
 
-.home-latest-item h3 {
-  font-size: 1.05rem;
-}
-
-.home-latest-item h3 a {
-  color: var(--ink);
-}
-
-.home-latest-item h3 a:hover {
-  color: var(--accent);
-}
-
-.home-latest-item p {
-  color: var(--ink-dim);
-  font-size: 0.92rem;
-  max-width: 52ch;
-}
-
-.home-feature-foot {
+.home-pager-pages {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: auto;
-  padding-top: 6px;
-}
-
-.home-feature-stack {
-  display: flex;
-  flex-wrap: wrap;
   gap: 4px;
-}
-
-.home-feature-links {
-  display: flex;
-  gap: 6px;
-}
-
-.home-feature-links .ptable-link {
+  list-style: none;
   margin: 0;
+  padding: 0;
+}
+
+.home-pager-step,
+.home-pager-num {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--ink-dim);
+  background: transparent;
+  border: 1px solid var(--edge-hi);
+  border-radius: 6px;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.home-pager-step {
+  padding: 5px 10px;
+  white-space: nowrap;
+}
+
+.home-pager-num {
+  width: 30px;
+  height: 28px;
+}
+
+.home-pager-step:hover:not(:disabled),
+.home-pager-num:hover {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+.home-pager-num[aria-current='page'] {
+  color: #0c0c10;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.home-pager-step:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 
 .home-section + .home-section {
@@ -179,17 +175,6 @@
 .home-writing .mono {
   font-size: 11px;
   color: var(--ink-faint);
-}
-
-@media (min-width: 760px) {
-  .home-latest-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .home-latest-item + .home-latest-item {
-    border-top: 0;
-    border-left: 1px solid var(--edge);
-  }
 }
 
 @media (min-width: 860px) {

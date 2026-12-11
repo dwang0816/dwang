@@ -159,7 +159,7 @@ export const spotlights: Spotlight[] = [
     accent: 'var(--c-contract)',
     tags: [
       { label: 'Video', color: 'var(--c-contract)' },
-      { label: 'Case study', color: 'var(--ink-dim)' },
+      { label: 'In production', color: 'var(--ink-dim)' },
     ],
     quote: 'Pick the name before the payout.',
     body: 'Clips from paid brand campaigns, posted to 11 accounts on TikTok, Instagram, YouTube and Facebook.',
@@ -173,7 +173,7 @@ export const spotlights: Spotlight[] = [
       ],
       caption: 'First month, Nov–Dec 2026',
     },
-    actions: [{ label: 'Read the case study', href: CLIPPING_READ, main: true }],
+    actions: [{ label: 'Read', href: CLIPPING_READ, main: true }],
   },
   {
     id: 'beginners-guide',
