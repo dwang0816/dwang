@@ -549,9 +549,11 @@ export const projects: Project[] = [
     name: 'Inventory automation for Hadson Toko',
     blurb: 'Azure Data Factory pipeline moving stock levels from an on-premises SQL Server into Airtable every hour, with logging and a maintenance plan. Written up as a case study.',
     stack: ['Azure Data Factory', 'SQL Server', 'Airtable'],
-    category: 'personal',
+    category: 'client',
+    via: 'contract',
     year: 2025,
-    url: 'https://www.notion.so/Case-Study-Automating-Inventory-Updates-for-Hadson-Toko-24bd1d71cfeb80fc9230db9d763d2475',
+    access: 'Internal tool',
+    article: 'https://www.notion.so/Case-Study-Automating-Inventory-Updates-for-Hadson-Toko-24bd1d71cfeb80fc9230db9d763d2475',
   },
   {
     name: 'The Mental Gym',
