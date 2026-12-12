@@ -45,11 +45,11 @@ export const articles: Article[] = [
     where: 'Notion',
   },
   {
-    title: '278 clips, $47.60, and what got the views',
+    title: 'Automated clipping: getting paid per view by content reward campaigns',
     date: '2026-12-10',
     readTime: '8 min',
     summary:
-      'How my clipping pipeline runs across 11 accounts, and which clips got views.',
+      'A clipping operation that runs itself: it finds paid campaigns, posts clips to 11 accounts and submits them for payment. $47.60 in the first month, and what made the best clip work.',
     url: 'https://www.notion.so/AI-Run-Short-Form-Clipping-Pipeline-Case-Study-Nov-Dec-2026-432d1d71cfeb81b0824cc8a81773cf11',
     where: 'Notion',
   },

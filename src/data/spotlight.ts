@@ -155,19 +155,19 @@ export const spotlights: Spotlight[] = [
   },
   {
     id: 'clipping',
-    title: 'Short-form clipping pipeline',
+    title: 'Automated clipping operation',
     accent: 'var(--c-contract)',
     tags: [
       { label: 'Video', color: 'var(--c-contract)' },
       { label: 'In production', color: 'var(--ink-dim)' },
     ],
-    quote: 'Pick the name before the payout.',
-    body: 'Clips from paid brand campaigns, posted to 11 accounts on TikTok, Instagram, YouTube and Facebook.',
+    quote: 'Brands pay per view. The system makes the clips.',
+    body: 'An automated clipping operation that earns money from content reward campaigns: it finds the campaigns, cuts and posts the clips to 11 accounts, and submits each one for payment.',
     media: {
       kind: 'stats',
       stats: [
         { value: '600+', label: 'posts tracked' },
-        { value: '278', label: 'campaign submissions' },
+        { value: '278', label: 'clips submitted for pay' },
         { value: '11', label: 'accounts on 4 platforms' },
         { value: '45.6K', label: 'views on the best clip' },
       ],

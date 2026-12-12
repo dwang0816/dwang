@@ -439,8 +439,8 @@ export const projects: Project[] = [
     featured: true,
   },
   {
-    name: 'Short-form clipping pipeline',
-    blurb: 'Clips from paid brand campaigns, posted to 11 accounts on TikTok, Instagram, YouTube and Facebook.',
+    name: 'Automated clipping operation',
+    blurb: 'An automated clipping operation that earns money from content reward campaigns: it finds the campaigns, cuts and posts the clips to 11 accounts, and submits each one for payment.',
     stack: ['Python', 'ffmpeg'],
     category: 'personal',
     year: 2026,
