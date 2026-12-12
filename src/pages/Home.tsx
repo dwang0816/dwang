@@ -5,6 +5,7 @@ import { articles, formatDate } from '../data/writing';
 import ProjectTable from '../components/ProjectTable';
 import SpotlightCarousel from '../components/SpotlightCarousel';
 import { spotlights } from '../data/spotlight';
+import { skills } from '../data/skills';
 import './Home.css';
 
 const recentWriting = [...articles].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4);
@@ -47,6 +48,21 @@ export default function Home() {
         </ul>
       </section>
 
+      <section className="panel home-skills" aria-labelledby="home-skills-title">
+        <div className="panel-head">
+          <h2 id="home-skills-title">What I do now</h2>
+          <span className="kicker">skills</span>
+        </div>
+        <ul className="home-skill-list">
+          {skills.map((s) => (
+            <li key={s.name} style={{ '--tag': s.color } as React.CSSProperties}>
+              <h3>{s.name}</h3>
+              <p>{s.line}</p>
+              <span className="mono">{s.shown.join(' · ')}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <SpotlightCarousel slides={spotlights} />
 

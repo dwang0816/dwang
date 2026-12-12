@@ -70,6 +70,52 @@
   --tag: var(--ink);
 }
 
+/* What I do now: one card per skill, coloured rule on the left. */
+.home-skills {
+  margin-bottom: 16px;
+}
+
+.home-skill-list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  /* Hide the outer edge of the cards against the panel border. */
+  margin: 0 -1px -1px 0;
+}
+
+.home-skill-list li {
+  --tag: var(--ink-faint);
+  flex: 1 1 250px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--edge);
+  border-right: 1px solid var(--edge);
+  box-shadow: inset 2px 0 0 var(--tag);
+}
+
+.home-skill-list h3 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--tag);
+  line-height: 1.3;
+}
+
+.home-skill-list p {
+  font-size: 0.88rem;
+  color: var(--ink-dim);
+  line-height: 1.45;
+}
+
+.home-skill-list .mono {
+  margin-top: auto;
+  padding-top: 4px;
+  font-size: 11px;
+  color: var(--ink-faint);
+}
+
 /* Recent: five projects a page. */
 .home-pager {
   display: flex;
