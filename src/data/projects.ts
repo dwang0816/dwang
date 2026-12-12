@@ -493,7 +493,7 @@ export const projects: Project[] = [
     stack: ['Next.js', 'Neon', 'Framer Motion'],
     category: 'personal',
     year: 2026,
-    url: 'https://ancestral-tree.vercel.app',
+    access: 'Password protected',
   },
   {
     name: 'East Side Stories',
