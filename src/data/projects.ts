@@ -600,7 +600,7 @@ export const projects: Project[] = [
   // ───────────────────────── Play ─────────────────────────
   {
     name: 'WorldSim',
-    blurb: 'An idle fantasy game you watch: villagers, adventurer parties and ten stacked worlds of bosses.',
+    blurb: 'An idle fantasy game you watch: villagers, adventurer parties and sixteen stacked worlds of bosses.',
     stack: ['Unity', 'Blender', 'Next.js'],
     category: 'play',
     year: 2026,

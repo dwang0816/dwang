@@ -139,13 +139,13 @@ export const spotlights: Spotlight[] = [
       { label: 'Game', color: 'var(--c-early)' },
     ],
     quote: 'Think of an ant farm in a fantasy world.',
-    body: 'An idle game you watch: villagers, adventurer parties and ten stacked worlds of bosses.',
+    body: 'An idle game you watch: villagers, adventurer parties and sixteen stacked worlds of bosses.',
     media: {
       kind: 'image',
       src: '/worldsim.webp',
-      width: 800,
-      height: 450,
-      alt: 'WorldSim at midday: low-poly cottages around a town square, a pine wood, and a list of villagers and their jobs.',
+      width: 1200,
+      height: 675,
+      alt: 'WorldSim cover art: five low-poly heroes face a giant horned Demon King in front of the setting sun, with castles and towers on floating islands.',
       href: 'https://worldsim-henna.vercel.app',
     },
     actions: [
