@@ -76,7 +76,7 @@ export const spotlights: Spotlight[] = [
       kind: 'image',
       src: '/worlds/komorebi-house/garden-path-960.webp',
       width: 960,
-      height: 505,
+      height: 540,
       alt: 'A stone slab path beside a lit lantern and a cloud-pruned pine, leading to a long low house by a pond.',
       href: '/worlds/komorebi-house',
     },
