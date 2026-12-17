@@ -1,17 +1,25 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import type { Spotlight } from '../data/spotlight';
 import './SpotlightCarousel.css';
 
 const AUTOPLAY_MS = 8000;
 
+/** Opens other sites in a new tab and this site's own pages in place. */
+function SlideLink({ href, ...rest }: React.ComponentProps<'a'> & { href: string }) {
+  return href.startsWith('/') ? (
+    <Link to={href} {...rest} />
+  ) : (
+    <a href={href} target="_blank" rel="noopener noreferrer" {...rest} />
+  );
+}
+
 function SlideMedia({ slide }: { slide: Spotlight }) {
   const { media } = slide;
   if (media.kind === 'image') {
     return (
-      <a
+      <SlideLink
         href={media.href}
-        target="_blank"
-        rel="noopener noreferrer"
         className="spot-shot"
         tabIndex={-1}
         aria-hidden="true"
@@ -25,7 +33,7 @@ function SlideMedia({ slide }: { slide: Spotlight }) {
           alt={media.alt}
           style={media.position ? { objectPosition: media.position } : undefined}
         />
-      </a>
+      </SlideLink>
     );
   }
   if (media.kind === 'week') {
@@ -184,15 +192,13 @@ export default function SpotlightCarousel({ slides }: { slides: Spotlight[] }) {
                 <p>{slide.body}</p>
                 <div className="spot-actions">
                   {slide.actions.map((a) => (
-                    <a
+                    <SlideLink
                       key={a.label}
                       href={a.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
                       className={a.main ? 'spot-btn spot-btn-main' : 'spot-btn'}
                     >
                       {a.label}
-                    </a>
+                    </SlideLink>
                   ))}
                 </div>
               </div>

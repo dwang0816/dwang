@@ -87,7 +87,7 @@
   cursor: pointer;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 860px) {
   .masthead-inner {
     flex-wrap: wrap;
     gap: 10px;
@@ -202,7 +202,7 @@ html.aquarium .masthead-toggle {
   }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 860px) {
   .masthead-swim {
     order: 0;
     margin-left: auto;

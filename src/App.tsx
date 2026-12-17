@@ -8,6 +8,8 @@ import './layout/Page.css';
 // Home ships in the main bundle because it is the landing page; the other
 // routes load the first time they are visited.
 const Projects = lazy(() => import('./pages/Projects'));
+const Worlds = lazy(() => import('./pages/Worlds'));
+const World = lazy(() => import('./pages/World'));
 const Writing = lazy(() => import('./pages/Writing'));
 const Play = lazy(() => import('./pages/Play'));
 const About = lazy(() => import('./pages/About'));
@@ -53,6 +55,8 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/projects" element={<Projects />} />
+            <Route path="/worlds" element={<Worlds />} />
+            <Route path="/worlds/:slug" element={<World />} />
             <Route path="/writing" element={<Writing />} />
             <Route path="/play" element={<Play />} />
             <Route path="/about" element={<About />} />

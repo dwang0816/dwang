@@ -63,6 +63,26 @@ const GUIDE_READ =
 
 export const spotlights: Spotlight[] = [
   {
+    id: 'komorebi-house',
+    title: 'Komorebi House',
+    accent: '#ff8a66',
+    tags: [
+      { label: 'World', color: '#ff8a66' },
+      { label: 'Unity + Blender', color: 'var(--ink-dim)' },
+    ],
+    quote: 'A Japandi house and its garden, an hour before sunset.',
+    body: 'The first of my generated worlds, in 25 pictures from the garden gate to the basement arcade.',
+    media: {
+      kind: 'image',
+      src: '/worlds/komorebi-house/garden-path-960.webp',
+      width: 960,
+      height: 505,
+      alt: 'A stone slab path beside a lit lantern and a cloud-pruned pine, leading to a long low house by a pond.',
+      href: '/worlds/komorebi-house',
+    },
+    actions: [{ label: 'Look around', href: '/worlds/komorebi-house', main: true }],
+  },
+  {
     id: 'chasing-grails',
     title: 'Chasing Grails',
     accent: 'var(--c-personal)',

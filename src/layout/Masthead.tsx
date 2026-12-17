@@ -5,6 +5,7 @@ import './Masthead.css';
 const links = [
   { to: '/', label: 'Home', end: true },
   { to: '/projects', label: 'Projects' },
+  { to: '/worlds', label: 'Worlds' },
   { to: '/writing', label: 'Writing' },
   { to: '/play', label: 'Play' },
   { to: '/about', label: 'About' },
