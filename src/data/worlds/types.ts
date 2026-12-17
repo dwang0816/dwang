@@ -12,7 +12,7 @@ export type Point = [x: number, y: number];
 export type Box = [x0: number, y0: number, x1: number, y1: number];
 
 export type PlanShape =
-  | { kind: 'room' | 'open' | 'deck' | 'sand' | 'roof' | 'wall'; box: Box; label?: string }
+  | { kind: 'room' | 'open' | 'deck' | 'sand' | 'roof' | 'wall' | 'pool'; box: Box; label?: string }
   | { kind: 'water' | 'tree'; at: Point; r: number }
   | { kind: 'line'; from: Point; to: Point }
   /** A raw SVG path, already flipped so that y points down. */

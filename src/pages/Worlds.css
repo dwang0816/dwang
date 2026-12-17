@@ -182,6 +182,7 @@
 
 .world-levels {
   display: flex;
+  flex-wrap: wrap;
   border-bottom: 1px solid var(--edge);
 }
 
@@ -339,7 +340,8 @@
   stroke: none;
 }
 
-.plan-water {
+.plan-water,
+.plan-pool {
   fill: color-mix(in srgb, #4f93b8 45%, var(--graphite));
 }
 
