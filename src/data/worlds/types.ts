@@ -34,6 +34,15 @@ export interface Shot {
   fov: number;
 }
 
+/** A few seconds of something happening, played muted and on a loop. */
+export interface Clip {
+  id: string;
+  title: string;
+  caption: string;
+  /** Describes what happens, for people who can't see it. */
+  alt: string;
+}
+
 export interface Level {
   id: string;
   title: string;
@@ -61,6 +70,8 @@ export interface World {
   play?: string;
   /** A recorded walk through it, shown above the pictures. */
   film?: { src: string; poster: string; title: string; caption: string; length: string };
+  /** Short silent loops, shown as a grid under the film. Files live in /worlds/<slug>/clips/<id>.mp4 and <id>.webp. */
+  clips?: { title: string; intro: string; items: Clip[] };
   levels: Level[];
 }
 
@@ -76,3 +87,5 @@ export const shotSet = (w: World, s: Shot) =>
   `${shotSrc(w, s.id, 960)} 960w, ${shotSrc(w, s.id, 1920)} ${shotSize(s).width}w`;
 
 export const allShots = (w: World) => w.levels.flatMap((l) => l.shots);
+
+export const clipSrc = (w: World, id: string, kind: 'mp4' | 'webp') => `/worlds/${w.slug}/clips/${id}.${kind}`;
