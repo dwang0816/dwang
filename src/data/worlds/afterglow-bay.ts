@@ -15,11 +15,12 @@ const bay: PlanShape[] = [
 export const afterglowBay: World = {
   slug: 'afterglow-bay',
   name: 'Afterglow Bay',
-  line: 'A dream of a beach at night, and someone waiting at the water.',
+  line: 'A purple beach from a dream I had at ten, and someone reaching out a hand.',
   about: [
-    'A curved beach of pale sand under the Milky Way. The sea glows wherever it moves. Across the bay a hazy city stands in front of three ranges of mountains, and lanterns drift on the water while hot-air balloons hang overhead. Along the sand there are bars with music, a fire pit, and people you never quite see the faces of.',
-    'She is standing at the edge of the water, looking out. You walk up behind her and she starts talking without turning round, then leads you along the shore, out along the pier, and across to a small heart-shaped island with a swing under a lit arch. You never see her face.',
-    'It is a walk, not a game. Once she starts talking, the walk is led, and the camera turns back to her if you stop looking around. It ends at the water with three words. It started as a dream, and the brief was the feeling more than the place: a quiet promise to come back someday.',
+    "When I was about ten I played a lot of Ragnarok Online. One of its towns, Comodo, was a beach where it was always night. Around then I dreamed of a beach like it, all purple. Someone was sitting next to me on the sand. She didn't say anything; she just reached her hand out to me. I never found out who she was, and that is nearly all I remember.",
+    'Afterglow Bay is that beach built again, from the dream rather than from the game, so nothing in it is taken from Ragnarok. The sand is pale and the sea glows wherever it moves. Across the bay a hazy city stands in front of three ranges of mountains, with lanterns drifting on the water and hot-air balloons overhead. The bars along the sand are built like a late night in Bali: music, a fire pit, and people whose faces you never quite see.',
+    "She is the only one with a face, and you never see it. She stands at the edge of the water, looking out. You walk up behind her and she leads you along the shore, out along the pier and across to a small heart-shaped island with a swing. In the dream she never spoke; here she says a little, so there is someone to follow. It ends at the water with three words.",
+    'It is a walk, not a game, and it was made for the feeling more than the place: a quiet promise to come back someday.',
   ],
   year: 2026,
   tools: ['Unity', 'VRoid Studio'],
