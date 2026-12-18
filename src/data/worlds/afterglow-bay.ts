@@ -36,8 +36,8 @@ export const afterglowBay: World = {
     src: '/worlds/afterglow-bay/film.mp4',
     poster: '/worlds/afterglow-bay/her-1920.webp',
     title: 'The walk',
-    caption: 'Cut down from one unbroken recording of the scene playing itself: finding her, the pier, the island and the ending.',
-    length: '1:47',
+    caption: 'The whole walk in one unbroken take, nothing cut: finding her, the pier, the island and the ending.',
+    length: '5:23',
   },
   levels: [
     {
