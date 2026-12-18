@@ -16,7 +16,9 @@ export type PlanShape =
   | { kind: 'water' | 'tree'; at: Point; r: number }
   | { kind: 'line'; from: Point; to: Point }
   /** A raw SVG path, already flipped so that y points down. */
-  | { kind: 'path'; d: string };
+  | { kind: 'path'; d: string }
+  /** A filled outline (a shore, a pier, an island), already flipped so that y points down. */
+  | { kind: 'area'; fill: 'sand' | 'water' | 'deck'; d: string; label?: string; at?: Point };
 
 export interface Shot {
   /** Matches the screenshot's file name. */
@@ -57,6 +59,8 @@ export interface World {
   facts: { value: string; label: string }[];
   /** Set once there is a version people can walk around in. */
   play?: string;
+  /** A recorded walk through it, shown above the pictures. */
+  film?: { src: string; poster: string; title: string; caption: string; length: string };
   levels: Level[];
 }
 

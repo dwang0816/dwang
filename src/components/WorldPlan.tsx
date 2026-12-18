@@ -15,6 +15,17 @@ function Shape({ s, text }: { s: PlanShape; text: number }) {
   switch (s.kind) {
     case 'path':
       return <path className="plan-path" d={s.d} />;
+    case 'area':
+      return (
+        <g>
+          <path className={`plan-${s.fill}`} d={s.d} />
+          {s.label && s.at && (
+            <text className="plan-label" x={s.at[0]} y={-s.at[1]} fontSize={text}>
+              {s.label}
+            </text>
+          )}
+        </g>
+      );
     case 'water':
     case 'tree':
       return <circle className={`plan-${s.kind}`} cx={s.at[0]} cy={-s.at[1]} r={s.r} />;

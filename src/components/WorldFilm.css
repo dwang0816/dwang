@@ -1,0 +1,37 @@
+/* A world's film sits between its hero and its pictures. */
+.world-film {
+  margin-top: 24px;
+  overflow: hidden;
+}
+
+.world-film video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  background: var(--graphite);
+}
+
+.world-film-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 16px;
+  padding: 16px 24px 20px;
+}
+
+.world-film-text h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.world-film-text p {
+  flex: 1 1 32ch;
+  margin: 0;
+  color: var(--ink-dim);
+}
+
+.world-film-length {
+  font-size: 12px;
+  color: var(--world);
+}

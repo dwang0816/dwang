@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import Lightbox from '../components/Lightbox';
+import WorldFilm from '../components/WorldFilm';
 import WorldPlan from '../components/WorldPlan';
 import { allShots, shotSet, shotSize, shotSrc, worlds, type World as WorldData } from '../data/worlds';
 import './Worlds.css';
@@ -88,6 +89,8 @@ function WorldView({ world }: { world: WorldData }) {
           ))}
         </dl>
       </header>
+
+      <WorldFilm world={world} />
 
       <div className="world-body">
         <aside className="panel world-plan">
