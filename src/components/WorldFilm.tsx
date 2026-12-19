@@ -6,9 +6,30 @@ import './WorldFilm.css';
  * A recorded walk through a world, for worlds that are best seen moving. Loads nothing
  * until it is played. iPhone Safari draws no controls over an unloaded video, so a play
  * button sits on the poster until the film starts. No playsInline: on an iPhone the film
- * opens in the system player, which goes landscape when the phone is turned. Small
- * screens get the lighter copy, so it starts sooner on a phone connection.
+ * opens in the system player, which goes landscape when the phone is turned. Phones and
+ * tablets (any width) get the lighter copy, so it starts sooner on a phone connection.
  */
+type FullScreenVideo = HTMLVideoElement & { webkitEnterFullscreen?: () => void };
+type Turnable = ScreenOrientation & { lock?: (to: string) => Promise<void> };
+
+/**
+ * On a phone, open the film full screen and, where the phone allows it, turn it sideways.
+ * iPhone has no requestFullscreen on elements, only its own video player.
+ */
+function watchFullScreen(v: FullScreenVideo) {
+  try {
+    if (v.requestFullscreen) {
+      v.requestFullscreen()
+        .then(() => (screen.orientation as Turnable | undefined)?.lock?.('landscape'))
+        .catch(() => {});
+    } else {
+      v.webkitEnterFullscreen?.();
+    }
+  } catch {
+    // The system player may refuse before the film has loaded; it still plays in the page.
+  }
+}
+
 export default function WorldFilm({ world }: { world: World }) {
   const video = useRef<HTMLVideoElement>(null);
   const [started, setStarted] = useState(false);
@@ -26,7 +47,7 @@ export default function WorldFilm({ world }: { world: World }) {
           height={1080}
           onPlay={() => setStarted(true)}
         >
-          {film.small && <source src={film.small} type="video/mp4" media="(max-width: 900px)" />}
+          {film.small && <source src={film.small} type="video/mp4" media="(max-width: 900px), (pointer: coarse)" />}
           <source src={film.src} type="video/mp4" />
         </video>
         {!started && (
@@ -35,7 +56,10 @@ export default function WorldFilm({ world }: { world: World }) {
             className="world-film-play"
             onClick={() => {
               setStarted(true);
-              void video.current?.play();
+              const v = video.current;
+              if (!v) return;
+              v.play().catch(() => {});
+              if (window.matchMedia('(pointer: coarse)').matches) watchFullScreen(v);
             }}
           >
             <span className="world-film-play-icon" aria-hidden="true" />
