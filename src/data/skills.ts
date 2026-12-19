@@ -42,7 +42,7 @@ export const skills: Skill[] = [
   {
     name: 'Dashboards and spreadsheets',
     line: 'Turning raw numbers into something people check: dashboards, weekly recaps, Excel and Google Sheets.',
-    shown: ['Weekly exercise recap', 'Quote generator', 'Tilebook'],
+    shown: ['Weekly exercise recap', 'Quote generator', 'Incoming Orders'],
     color: 'var(--c-personal)',
   },
   {
