@@ -12,6 +12,13 @@ const AHEAD = 6;
 /** How long the phone player's controls stay up after the last touch. */
 const HIDE_AFTER = 2500;
 
+/**
+ * Phones play the 720p copy, which sits next to the film's main playlist: a full watch is
+ * about 120 MB there instead of 290. Tablets and computers keep 1080p.
+ */
+const isPhone = () => Math.min(window.screen.width, window.screen.height) < 600;
+const phoneCopy = (src: string) => src.replace(/[^/]+$/, '720p/index.m3u8');
+
 const clock = (s: number) => {
   if (!Number.isFinite(s) || s < 0) s = 0;
   const m = Math.floor(s / 60);
@@ -278,7 +285,7 @@ export default function WorldFilm({ world }: { world: World }) {
     const v = stageVideo.current;
     const box = stageBox.current;
     if (!v) return;
-    letGo.current = streamFilm(v, film.src, resumeAt.current);
+    letGo.current = streamFilm(v, isPhone() ? phoneCopy(film.src) : film.src, resumeAt.current);
     box
       ?.requestFullscreen?.()
       .then(() => (screen.orientation as Turnable | undefined)?.lock?.('landscape'))
