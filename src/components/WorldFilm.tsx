@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import type { World } from '../data/worlds';
+import { streamFilm } from './streamFilm';
 import './WorldFilm.css';
 
 type Film = NonNullable<World['film']>;
@@ -167,7 +168,6 @@ function Theater({
     >
       <video
         ref={video}
-        src={film.src}
         poster={film.poster}
         playsInline
         preload="auto"
@@ -257,8 +257,11 @@ export default function WorldFilm({ world }: { world: World }) {
   const stageVideo = useRef<HTMLVideoElement>(null);
   const stageBox = useRef<HTMLDivElement>(null);
   const { waiting, share } = useLoading(inline, started);
+  const letGo = useRef<(() => void) | undefined>(undefined);
+  useEffect(() => () => letGo.current?.(), []);
   const closeTheater = useCallback((at: number) => {
     resumeAt.current = at;
+    letGo.current?.();
     setTheater(false);
   }, []);
 
@@ -267,7 +270,7 @@ export default function WorldFilm({ world }: { world: World }) {
   const play = () => {
     if (!touch) {
       setStarted(true);
-      inline.current?.play().catch(() => {});
+      if (inline.current) letGo.current = streamFilm(inline.current, film.src);
       return;
     }
     // Render the player now, inside this tap, so the phone lets it play with sound.
@@ -275,8 +278,7 @@ export default function WorldFilm({ world }: { world: World }) {
     const v = stageVideo.current;
     const box = stageBox.current;
     if (!v) return;
-    if (resumeAt.current) v.currentTime = resumeAt.current;
-    v.play().catch(() => {});
+    letGo.current = streamFilm(v, film.src, resumeAt.current);
     box
       ?.requestFullscreen?.()
       .then(() => (screen.orientation as Turnable | undefined)?.lock?.('landscape'))
@@ -296,10 +298,7 @@ export default function WorldFilm({ world }: { world: World }) {
           poster={film.poster}
           width={1920}
           height={1080}
-          onPlay={() => setStarted(true)}
-        >
-          {!touch && <source src={film.src} type="video/mp4" />}
-        </video>
+        />
         {waiting && <LoadingBar share={share} />}
         {!started && (
           <button type="button" className="world-film-play" onClick={play}>

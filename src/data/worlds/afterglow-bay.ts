@@ -34,7 +34,7 @@ export const afterglowBay: World = {
     { value: '1.6 M', label: 'triangles' },
   ],
   film: {
-    src: '/worlds/afterglow-bay/film.mp4',
+    src: '/worlds/afterglow-bay/film-4k-take/film.m3u8',
     poster: '/worlds/afterglow-bay/her-1920.webp',
     title: 'The walk',
     caption: 'The whole walk in one unbroken take, nothing cut: finding her, the pier, the island and the ending.',
