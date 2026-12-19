@@ -5,6 +5,8 @@ import WorldClips from '../components/WorldClips';
 import WorldFilm from '../components/WorldFilm';
 import WorldPlan from '../components/WorldPlan';
 import { allShots, shotSet, shotSize, shotSrc, worlds, type World as WorldData } from '../data/worlds';
+import { worldMeta } from '../data/pages';
+import { applyMeta } from '../layout/applyMeta';
 import './Worlds.css';
 
 const behavior = (): ScrollBehavior =>
@@ -16,6 +18,7 @@ const scrollToId = (id: string, how: ScrollBehavior, block: ScrollLogicalPositio
 function WorldView({ world }: { world: WorldData }) {
   const { hash } = useLocation();
   const [levelId, setLevelId] = useState(world.levels[0].id);
+  useEffect(() => applyMeta(worldMeta(world)), [world]);
   const [active, setActive] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const gallery = useRef<HTMLDivElement>(null);

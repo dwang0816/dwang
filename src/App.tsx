@@ -3,6 +3,8 @@ import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import Masthead from './layout/Masthead';
 import Footer from './layout/Footer';
 import Home from './pages/Home';
+import { metaFor } from './data/pages';
+import { applyMeta } from './layout/applyMeta';
 import './layout/Page.css';
 
 // Home ships in the main bundle because it is the landing page; the other
@@ -21,6 +23,15 @@ function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
     window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+}
+
+/** Keeps the tab title in step with the page. World pages set their own. */
+function RouteMeta() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    if (!pathname.startsWith('/worlds/')) applyMeta(metaFor(pathname));
   }, [pathname]);
   return null;
 }
@@ -44,6 +55,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <ScrollToTop />
+      <RouteMeta />
       {idle && (
         <Suspense fallback={null}>
           <Backdrop />
