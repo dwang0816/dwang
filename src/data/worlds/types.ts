@@ -69,7 +69,7 @@ export interface World {
   /** Set once there is a version people can walk around in. */
   play?: string;
   /** A recorded walk through it, shown above the pictures. */
-  film?: { src: string; poster: string; title: string; caption: string; length: string };
+  film?: { src: string; /** A lighter copy for phones. */ small?: string; poster: string; title: string; caption: string; length: string };
   /** Short silent loops, shown as a grid under the film. Files live in /worlds/<slug>/clips/<id>.mp4 and <id>.webp. */
   clips?: { title: string; intro: string; items: Clip[] };
   levels: Level[];
