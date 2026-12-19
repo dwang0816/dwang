@@ -25,9 +25,10 @@ export default function Home() {
           <span className="kicker">Dennis Wang · software engineer · New York City</span>
           <h1>I build worlds and tools.</h1>
           <p>
-            Websites for clients: small businesses, nonprofits and towns. Tools for myself, around
-            trading cards, packages and writing, plus 3D worlds and small games for fun. React and
-            Next.js on the front, Postgres or Supabase behind, Stripe when money changes hands.
+            Worlds for fun: small 3D places and games you can step into. Tools for work: websites,
+            stores and automations for small businesses, nonprofits and towns, plus a few I made for
+            myself. React and Next.js on the front, Postgres or Supabase behind, Stripe when money
+            changes hands.
           </p>
         </div>
         <ul className="home-stats" aria-label="Projects by group">
