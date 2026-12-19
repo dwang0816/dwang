@@ -23,7 +23,7 @@ export default function Home() {
       <section className="home-hero panel">
         <div className="home-hero-text">
           <span className="kicker">Dennis Wang · software engineer · New York City</span>
-          <h1>I build websites and tools.</h1>
+          <h1>I build worlds and tools.</h1>
           <p>
             Websites for clients: small businesses, nonprofits and towns. Tools for myself, around
             trading cards, packages and writing, plus 3D worlds and small games for fun. React and

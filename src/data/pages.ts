@@ -25,8 +25,8 @@ const home: PageMeta = {
   title: 'Dennis Wang — Software Engineer',
   description:
     'Dennis Wang is a software engineer in New York City who builds websites, online stores and automations for small businesses, nonprofits and towns, plus 3D worlds and small games made for fun.',
-  image: '/og/home.jpg',
-  imageAlt: 'Dennis Wang: I build websites and tools.',
+  image: '/og/home.jpg?v=2',
+  imageAlt: 'Dennis Wang: I build worlds and tools.',
 };
 
 /** Every page except the worlds, which come from worldMeta. */

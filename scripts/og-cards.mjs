@@ -35,7 +35,7 @@ const colors = {
 const cards = {
   home: {
     kicker: 'Dennis Wang · New York City',
-    title: 'I build websites and tools.',
+    title: 'I build worlds and tools.',
     line: 'Sites, stores and automations for small businesses, nonprofits and towns. Plus 3D worlds and small games.',
     accent: colors.gold,
     images: [
