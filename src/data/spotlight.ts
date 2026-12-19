@@ -71,7 +71,7 @@ export const spotlights: Spotlight[] = [
       { label: 'Unity + Blender', color: 'var(--ink-dim)' },
     ],
     quote: 'A Japandi house and its garden, an hour before sunset.',
-    body: 'The first of my generated worlds, in 35 pictures, from the garden gate to the basement den, the bath house and the drive.',
+    body: 'The first of my generated worlds, in 80 pictures, from the garden gate to the guest wing, the basement den and a lake full of lanterns.',
     media: {
       kind: 'image',
       src: '/worlds/komorebi-house/garden-path-960.webp',

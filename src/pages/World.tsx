@@ -165,6 +165,26 @@ function WorldView({ world }: { world: WorldData }) {
         </div>
       </div>
 
+      {world.credits && (
+        <p className="world-plan-note">
+          Some models are by other people, adapted under{' '}
+          <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">
+            CC BY 4.0
+          </a>
+          :{' '}
+          {world.credits.map((c, i) => (
+            <span key={c.href}>
+              {i > 0 && ', '}
+              {c.what} by{' '}
+              <a href={c.href} target="_blank" rel="noopener noreferrer">
+                {c.by}
+              </a>
+            </span>
+          ))}
+          .
+        </p>
+      )}
+
       {open && <Lightbox world={world} id={open} onChange={setOpen} onClose={close} />}
     </div>
   );
