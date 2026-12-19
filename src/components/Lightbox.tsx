@@ -9,13 +9,18 @@ interface Props {
   onClose: () => void;
 }
 
-/** Full-window viewer: arrow keys, buttons or a swipe move between shots. */
+/**
+ * Full-window viewer, laid out like a gallery wall: the picture hangs in the dark
+ * and its label sits beside it (below it on a tall screen). Arrow keys, buttons
+ * or a swipe move between shots.
+ */
 export default function Lightbox({ world, id, onChange, onClose }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const swipe = useRef<number | null>(null);
   const shots = allShots(world);
   const index = shots.findIndex((s) => s.id === id);
   const shot = shots[index];
+  const level = world.levels.find((l) => l.shots.includes(shot));
   const step = (by: number) => onChange(shots[(index + by + shots.length) % shots.length].id);
 
   useEffect(() => {
@@ -57,39 +62,50 @@ export default function Lightbox({ world, id, onChange, onClose }: Props) {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <img
-        key={shot.id}
-        src={shotSrc(world, shot.id, 1920)}
-        srcSet={shotSet(world, shot)}
-        sizes="100vw"
-        {...shotSize(shot)}
-        alt={shot.alt}
-        onTouchStart={(e) => (swipe.current = e.touches.length === 1 ? e.touches[0].clientX : null)}
-        onTouchEnd={(e) => {
-          if (swipe.current === null) return;
-          const moved = e.changedTouches[0].clientX - swipe.current;
-          swipe.current = null;
-          if (Math.abs(moved) > 50) step(moved < 0 ? 1 : -1);
-        }}
-      />
-      <div className="lightbox-bar">
-        <div className="lightbox-text" aria-live="polite">
-          <strong>{shot.title}</strong>
-          <span>{shot.caption}</span>
-        </div>
-        <span className="lightbox-count mono">
-          {index + 1} / {shots.length}
-        </span>
-        <button type="button" onClick={() => step(-1)} aria-label="Previous picture">
-          ←
-        </button>
-        <button type="button" onClick={() => step(1)} aria-label="Next picture">
-          →
-        </button>
-        <button type="button" onClick={onClose}>
-          Close
-        </button>
+      <div className="lightbox-stage">
+        <img
+          key={shot.id}
+          src={shotSrc(world, shot.id, 1920)}
+          srcSet={shotSet(world, shot)}
+          sizes="(min-aspect-ratio: 1/1) 75vw, 100vw"
+          {...shotSize(shot)}
+          alt={shot.alt}
+          onTouchStart={(e) => (swipe.current = e.touches.length === 1 ? e.touches[0].clientX : null)}
+          onTouchEnd={(e) => {
+            if (swipe.current === null) return;
+            const moved = e.changedTouches[0].clientX - swipe.current;
+            swipe.current = null;
+            if (Math.abs(moved) > 50) step(moved < 0 ? 1 : -1);
+          }}
+        />
       </div>
+      <aside className="lightbox-label">
+        <div key={shot.id} className="lightbox-text" aria-live="polite">
+          <p className="lightbox-room mono">
+            <span>{String(index + 1).padStart(2, '0')}</span>
+            {level?.title}
+          </p>
+          <h2>{shot.title}</h2>
+          <p className="lightbox-caption">{shot.caption}</p>
+          <p className="lightbox-credit mono">
+            {world.name} · {world.tools.join(' and ')} · {world.year}
+          </p>
+        </div>
+        <div className="lightbox-controls">
+          <span className="lightbox-count mono">
+            {index + 1} / {shots.length}
+          </span>
+          <button type="button" onClick={() => step(-1)} aria-label="Previous picture">
+            ←
+          </button>
+          <button type="button" onClick={() => step(1)} aria-label="Next picture">
+            →
+          </button>
+          <button type="button" onClick={onClose}>
+            Close
+          </button>
+        </div>
+      </aside>
     </dialog>
   );
 }
