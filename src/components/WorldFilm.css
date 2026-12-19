@@ -35,3 +35,65 @@
   font-size: 12px;
   color: var(--world);
 }
+
+.world-film-frame {
+  position: relative;
+}
+
+/* Covers the poster until the film starts; the video's own controls take over after. */
+.world-film-play {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  border: 0;
+  background: linear-gradient(transparent 40%, rgb(0 0 0 / 0.45));
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  text-shadow: 0 1px 6px rgb(0 0 0 / 0.6);
+  cursor: pointer;
+}
+
+.world-film-play .mono {
+  margin-left: 6px;
+  font-weight: 400;
+  opacity: 0.8;
+}
+
+.world-film-play-icon {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border: 2px solid rgb(255 255 255 / 0.85);
+  border-radius: 50%;
+  background: rgb(12 12 16 / 0.45);
+  backdrop-filter: blur(6px);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.world-film-play-icon::after {
+  content: '';
+  margin-left: 6px;
+  border-style: solid;
+  border-width: 13px 0 13px 22px;
+  border-color: transparent transparent transparent #fff;
+}
+
+.world-film-play:hover .world-film-play-icon,
+.world-film-play:focus-visible .world-film-play-icon {
+  transform: scale(1.06);
+  background: color-mix(in srgb, var(--world) 45%, transparent);
+}
+
+@media (max-width: 600px) {
+  .world-film-play-icon {
+    width: 56px;
+    height: 56px;
+  }
+}
