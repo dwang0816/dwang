@@ -36,7 +36,7 @@ const cards = {
   home: {
     kicker: 'Dennis Wang · New York City',
     title: 'I build worlds and tools.',
-    line: 'Sites, stores and automations for small businesses, nonprofits and towns. Plus 3D worlds and small games.',
+    line: 'Small 3D places and games for fun. Websites, stores and automations for small businesses, nonprofits and towns.',
     accent: colors.gold,
     images: [
       'worlds/afterglow-bay/her-960.webp',
