@@ -36,14 +36,14 @@ const colors = {
 const cards = {
   home: {
     kicker: 'Dennis Wang · New York City',
-    title: 'I build worlds and tools.',
-    line: 'Small 3D places and games for fun. Websites, stores and automations for small businesses, nonprofits and towns.',
+    title: 'I build websites and automations.',
+    line: 'For small businesses, nonprofits and towns. Plus 3D worlds and small games for fun.',
     accent: colors.gold,
     images: [
-      'worlds/afterglow-bay/her-960.webp',
       'chasing-grails.webp',
+      'incoming-orders.webp',
+      'worlds/afterglow-bay/her-960.webp',
       'worlds/komorebi-house/garden-path-960.webp',
-      'worldsim.webp',
     ],
   },
   projects: {
@@ -120,8 +120,8 @@ const page = (c) => `<!doctype html><html><head><meta charset="utf-8">
   }
   .text { display: flex; flex-direction: column; }
   .kicker { font: 500 20px 'IBM Plex Mono', monospace; color: ${c.accent}; letter-spacing: .02em; }
-  h1 { font-size: 64px; line-height: 1.04; font-weight: 700; letter-spacing: -.02em; margin-top: 28px; }
-  p { font-size: 26px; line-height: 1.4; color: #b4b6c2; margin-top: 24px; }
+  h1 { font-size: 64px; line-height: 1.04; font-weight: 700; letter-spacing: -.02em; margin-top: 28px; text-wrap: balance; }
+  p { font-size: 26px; line-height: 1.4; color: #b4b6c2; margin-top: 24px; text-wrap: balance; }
   .site { margin-top: auto; font: 500 20px 'IBM Plex Mono', monospace; color: #80838f; }
   .site b { color: #f4f4f6; font-weight: 500; }
   .grid { display: grid; gap: 10px; height: 518px; }

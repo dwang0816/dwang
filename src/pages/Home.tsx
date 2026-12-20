@@ -23,12 +23,11 @@ export default function Home() {
       <section className="home-hero panel">
         <div className="home-hero-text">
           <span className="kicker">Dennis Wang · software engineer · New York City</span>
-          <h1>I build worlds and tools.</h1>
+          <h1>I build websites and automations.</h1>
           <p>
-            Worlds for fun: small 3D places and games you can step into. Tools for work: websites,
-            stores and automations for small businesses, nonprofits and towns, plus a few I made for
-            myself. React and Next.js on the front, Postgres or Supabase behind, Stripe when money
-            changes hands.
+            Websites, stores and automations for small businesses, nonprofits and towns, plus a few
+            tools I made for myself. For fun, small 3D worlds and games you can step into. React and
+            Next.js on the front, Postgres or Supabase behind, Stripe when money changes hands.
           </p>
         </div>
         <ul className="home-stats" aria-label="Projects by group">
