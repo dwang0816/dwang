@@ -68,6 +68,8 @@ export interface World {
   facts: { value: string; label: string }[];
   /** Set once there is a version people can walk around in. */
   play?: string;
+  /** What the play link says, when it isn't a place to walk around in. */
+  playLabel?: string;
   /** A recorded walk through it, shown above the pictures. */
   film?: { src: string; poster: string; title: string; caption: string; length: string };
   /** Short silent loops, shown as a grid under the film. Files live in /worlds/<slug>/clips/<id>.mp4 and <id>.webp. */

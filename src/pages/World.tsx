@@ -74,7 +74,7 @@ function WorldView({ world }: { world: WorldData }) {
             <p className="world-line">{world.line}</p>
             {world.play && (
               <a className="world-play" href={world.play} target="_blank" rel="noopener noreferrer">
-                Walk around it
+                {world.playLabel ?? 'Walk around it'}
               </a>
             )}
           </div>
@@ -99,7 +99,7 @@ function WorldView({ world }: { world: WorldData }) {
 
       <div className="world-body">
         <aside className="panel world-plan">
-          <div className="world-levels" role="group" aria-label="Jump to a floor">
+          <div className="world-levels" role="group" aria-label="Jump to a part">
             {world.levels.map((l) => (
               <button
                 key={l.id}

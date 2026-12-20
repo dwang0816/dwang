@@ -44,9 +44,9 @@ export const pages: PageMeta[] = [
     path: '/worlds',
     title: 'Worlds — Dennis Wang',
     description:
-      'Small 3D places built in Unity, Blender and VRoid Studio, then photographed and filmed from the inside: a purple beach from a dream, and a Japandi house before sunset.',
+      'Small 3D places built in Unity, Blender and VRoid Studio, then photographed and filmed from the inside: a purple beach from a dream, a Japandi house before sunset, and a fantasy game with sixteen worlds.',
     image: '/og/worlds.jpg',
-    imageAlt: 'Afterglow Bay and Komorebi House',
+    imageAlt: 'Afterglow Bay, Komorebi House and WorldSim',
   },
   {
     path: '/writing',

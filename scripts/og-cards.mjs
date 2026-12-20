@@ -61,7 +61,7 @@ const cards = {
     images: [
       'worlds/afterglow-bay/her-960.webp',
       'worlds/komorebi-house/garden-path-960.webp',
-      'worlds/afterglow-bay/island-arrive-960.webp',
+      'worlds/worldsim/mother-tree-960.webp',
       'worlds/komorebi-house/patio-milky-way-960.webp',
     ],
   },
