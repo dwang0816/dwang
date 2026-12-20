@@ -32,7 +32,10 @@ const colors = {
   blue: '#6fa8ff',
 };
 
-/** kicker, title, line, accent, and either images (1–4) or a list of lines. */
+/**
+ * kicker, title, line, accent, and either images (1–4) or a list of lines.
+ * Images are paths from public/. Ones used only on a card live in scripts/og-shots/.
+ */
 const cards = {
   home: {
     kicker: 'Dennis Wang · New York City',
@@ -51,7 +54,12 @@ const cards = {
     title: 'Websites and automations.',
     line: 'For small businesses, nonprofits and towns. Plus my own tools, games and experiments.',
     accent: colors.green,
-    images: ['chasing-grails.webp', 'incoming-orders.webp', 'worldsim.webp', 'beginners-guide.webp'],
+    images: [
+      '../scripts/og-shots/etna-green.webp',
+      '../scripts/og-shots/press-peels.webp',
+      'chasing-grails.webp',
+      'worldsim.webp',
+    ],
   },
   worlds: {
     kicker: 'Dennis Wang · Worlds',
