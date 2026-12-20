@@ -4,7 +4,8 @@
  * Each card is a small HTML page in the site's own look, photographed by
  * headless Chrome or Edge and saved as JPEG with ffmpeg.
  *
- *   node scripts/og-cards.mjs
+ *   node scripts/og-cards.mjs            every card
+ *   node scripts/og-cards.mjs about      only the ones named
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -86,13 +87,13 @@ const cards = {
   about: {
     kicker: 'Dennis Wang · About',
     title: 'Dennis Wang',
-    line: 'Software engineer in New York City. Small, fast, readable web apps.',
+    line: 'Software engineer in New York City. Websites and automations.',
     accent: colors.gold,
     list: [
       'Websites for small businesses, nonprofits and towns',
+      'Automations and Claude scheduled tasks',
       'Next.js · React · Supabase · Stripe',
-      'Claude scheduled tasks and automations',
-      '3D worlds in Unity and Blender',
+      'For fun: 3D worlds and small games',
     ],
   },
 };
@@ -143,10 +144,12 @@ const page = (c) => `<!doctype html><html><head><meta charset="utf-8">
 ${right(c)}
 </body></html>`;
 
+const only = process.argv.slice(2);
 const work = mkdtempSync(join(tmpdir(), 'og-'));
 mkdirSync(join(root, 'public/og'), { recursive: true });
 try {
   for (const [name, c] of Object.entries(cards)) {
+    if (only.length && !only.includes(name)) continue;
     const html = join(work, `${name}.html`);
     const png = join(work, `${name}.png`);
     writeFileSync(html, page(c));

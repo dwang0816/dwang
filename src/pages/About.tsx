@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import './About.css';
 
 const skills = [
@@ -38,14 +39,21 @@ export default function About() {
           </div>
           <div className="about-body prose">
             <p>
-              I’m a software engineer in New York City. I like small, fast, readable web apps, and
-              I spend most of my time building them for clients: small businesses, nonprofits and
-              town governments, many of them back in Indiana.
+              I’m a software engineer in New York City. I build websites and automations, mostly for
+              small businesses, nonprofits and town governments, many of them back in Indiana.
             </p>
             <p>
-              Outside work I build tools around the things I do: tracking mahjong games,
-              watching trading-card drops and prices, keeping a family tree, keeping track of
-              packages.
+              The websites are small, fast and readable, from a one-page site to a store with
+              checkout. The automations take over the repeat work: pulling prices and stock on a
+              timer, writing the weekly recap, posting an alert when something changes.
+            </p>
+            <p>
+              I build tools for myself too: tracking mahjong games, watching trading-card drops and
+              prices, keeping a family tree, keeping track of packages.
+            </p>
+            <p>
+              For fun I make small games and <Link to="/worlds">3D worlds</Link>. One is a purple
+              beach from a dream I had at ten.
             </p>
             <p>
               I write about creativity and about the things I build.{' '}

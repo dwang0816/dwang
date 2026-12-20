@@ -66,8 +66,8 @@ export const pages: PageMeta[] = [
     path: '/about',
     title: 'About — Dennis Wang',
     description:
-      'Software engineer in New York City. I build small, fast, readable web apps for small businesses, nonprofits and towns, and tools around the things I do.',
-    image: '/og/about.jpg',
+      'Software engineer in New York City. I build websites and automations for small businesses, nonprofits and towns, plus 3D worlds and small games for fun.',
+    image: '/og/about.jpg?v=2',
     imageAlt: 'About Dennis Wang',
   },
   { ...home, path: '/highlights' },
