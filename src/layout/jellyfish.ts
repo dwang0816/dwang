@@ -311,6 +311,11 @@ function scratch(n: number) {
 
 export function jelly(grid: Grid, t: number, o: JellyOpts) {
   const { dim, back, period, scale } = o;
+  // Rising drifters spend a good part of their climb off screen: skip them.
+  // The box takes in the tentacles (and their reach), lean, and the sparks.
+  const reach = Math.hypot(o.lure?.x ?? 0, o.lure?.y ?? 0);
+  if (offGrid(grid, o.cx - 1.8 * scale - reach, o.cx + 1.8 * scale + reach,
+    o.cy - 1.5 * scale - reach, o.cy + 3.3 * scale + reach)) return;
   const w = (TAU * t) / period;
   const p = pulse(t, period);
   const { cam, hueAt, emit, spawn } = body(grid, t, o, 0.2, o.cx, o.cy + scale * 0.7);
@@ -319,9 +324,11 @@ export function jelly(grid: Grid, t: number, o: JellyOpts) {
   const cw = Math.cos(w);
   const sw = Math.sin(w);
 
-  // -- bell: a squashed dome that contracts on each beat
-  const nu = clampN((scale / CH) * 3.5, 5, 70);
-  const nph = clampN(((TAU * scale) / CW) * 1.4, 14, 260);
+  // -- bell: a squashed dome that contracts on each beat. Enough rows and
+  // points round that neighbours stay under a letter apart at any size.
+  const nu = clampN((scale / CH) * 3.5, 5, 240);
+  const n0 = clampN(((TAU * scale) / CW) * 1.4, 14, 1600);
+  const nph = roundUp(n0, n0 > 64 ? 64 : 2); // a baby keeps its handful
   const R = ring(nph);
   const { rc, rs } = turned(cam, R, nph);
   for (let iu = 0; iu < nu; iu++) {
@@ -339,7 +346,8 @@ export function jelly(grid: Grid, t: number, o: JellyOpts) {
     const nl = Math.sqrt(nr * nr + ny0 * ny0) || 1;
     const m = nr / nl;
     const ny = ny0 / nl;
-    for (let k = 0; k < nph; k++) {
+    const step = rowStep(nph, r, scale);
+    for (let k = 0; k < nph; k += step) {
       bellPoint(cam, r, rc[k], rs[k], py, m, ny);
       const tex = 0.8 + 0.2 * R.c16[k];
       const lum = clamp01((0.3 + 0.55 * diff + 0.8 * rim) * tex * texU + edge);
@@ -423,20 +431,37 @@ export function jelly(grid: Grid, t: number, o: JellyOpts) {
   }
 }
 
-// The rings' three layers, inside out: a dotted fill, then o, then a frilly O.
-const RING_R = [0.1, 0.165, 0.24];
-const RING_G = [G.dot, G.o, G.O];
-const RING_S = [0.4, 0.65, 0.7];
-const RING_V = [0.55, 0.9, 1];
+// The stars' three layers, inside out: a dotted core, an o star, an O star.
+// Each is (base radius, how far its points reach out): see starR.
+const STAR_R = [0.07, 0.11, 0.155];
+const STAR_SPIKE = [0, 0.08, 0.16];
+const STAR_G = [G.dot, G.o, G.O];
+const STAR_S = [0.4, 0.65, 0.7];
+const STAR_V = [0.55, 0.9, 1];
+const STAR_POINTS = 8;
+
+/** How many points a bell row needs: sample circles of `nph` points, but
+ * rows near the top are small circles, so take every 2nd or 4th point there.
+ * `nph` is a multiple of 64, so the step always divides the canal spacing. */
+function rowStep(nph: number, r: number, scale: number) {
+  const need = Math.max(12, ((TAU * r * scale) / CW) * 1.4);
+  return nph >= 4 * need ? 4 : nph >= 2 * need ? 2 : 1;
+}
+const roundUp = (n: number, m: number) => Math.ceil(n / m) * m;
+
+/** Is a box around (cx, cy), in px, entirely off the grid? */
+function offGrid(grid: Grid, x0: number, x1: number, y0: number, y1: number) {
+  return x1 < 0 || y1 < 0 || x0 > grid.cols * CW || y0 > grid.rows * CH;
+}
 
 /** Per-point noise for the moon bell, with cos and sin of it times TAU:
- * stable per point, so cached per mesh size. */
+ * stable per point, so cached per mesh size (a few, as sizes animate). */
 const speckles = new Map<number, Float64Array>();
 function speckle(nu: number, nph: number) {
-  const key = nu * 1024 + nph;
+  const key = nu * 8192 + nph;
   let a = speckles.get(key);
   if (!a) {
-    if (speckles.size > 64) speckles.clear();
+    if (speckles.size >= 4) speckles.clear();
     a = new Float64Array(nu * nph * 3);
     for (let iu = 0; iu < nu; iu++) {
       for (let k = 0; k < nph; k++) {
@@ -454,9 +479,12 @@ function speckle(nu: number, nph: number) {
 
 export function moonJelly(grid: Grid, t: number, o: JellyOpts) {
   const { dim, back, period, scale } = o;
+  const reach = 2.2 * Math.hypot(o.lure?.x ?? 0, o.lure?.y ?? 0);
+  if (offGrid(grid, o.cx - 1.7 * scale - reach, o.cx + 1.7 * scale + reach,
+    o.cy - 1.1 * scale - reach, o.cy + 1.5 * scale + reach)) return;
   const w = (TAU * t) / period;
   const p = pulse(t, period);
-  // Seen a little from above, so the rings inside the saucer show.
+  // Seen a little from above, so the stars inside the saucer show.
   const { cam, hueAt, emit } = body(grid, t, o, 0.72, o.cx, o.cy + scale * 0.3);
   const A = 1.25 * (1 - 0.16 * p); // radius: narrows on the contraction
   const B = 0.5 * (1 + 0.4 * p); // height: domes up on the contraction
@@ -468,12 +496,14 @@ export function moonJelly(grid: Grid, t: number, o: JellyOpts) {
   // toward the rim and meet a ring canal near the edge; a bright ripple that
   // runs out from the top after each contraction; fine concentric growth
   // lines; a stable mottle across the glass; and scattered glowing specks.
-  const nu = clampN((scale / CH) * 3, 5, 60);
-  const nph = clampN(((TAU * scale * A) / CW) * 1.4, 16, 300);
+  // Enough rows and points round that neighbours are under a letter apart at
+  // any size (zoomed far out included); see rowStep for the rows near the top.
+  const nu = clampN((scale / CH) * 3, 5, 240);
+  const nph = roundUp(clampN(((TAU * scale * A) / CW) * 1.4, 16, 1600), 64);
   const R = ring(nph);
-  const canal = Math.max(1, Math.round(nph / 16));
-  const canal2 = Math.max(1, Math.round(canal / 2));
-  const canal4 = Math.max(1, Math.round(canal / 4));
+  const canal = nph / 16;
+  const canal2 = canal / 2;
+  const canal4 = canal / 4;
   const beatPh = (((t / period) % 1) + 1) % 1;
   const { rc, rs } = turned(cam, R, nph);
   const noise = speckle(nu, nph);
@@ -492,7 +522,8 @@ export function moonJelly(grid: Grid, t: number, o: JellyOpts) {
     const ringCanal = Math.abs(u - 0.88) < 0.03 ? 0.28 : 0;
     const lines = 0.07 * Math.sin(u * 46 - w * 0.5);
     const scallop = 0.035 * u ** 6;
-    for (let k = 0; k < nph; k++) {
+    const step = rowStep(nph, A * su, scale);
+    for (let k = 0; k < nph; k += step) {
       const r = A * su * (1 + scallop * R.c16[k]);
       const nr = r / (A * A);
       const nl = Math.sqrt(nr * nr + ny0 * ny0) || 1;
@@ -514,10 +545,15 @@ export function moonJelly(grid: Grid, t: number, o: JellyOpts) {
     }
   }
 
-  // -- the four rings (gonads): frilly horseshoes just under the bell's top,
-  // with a dotted fill and a shimmer running round them
-  const hueRing = hueAt(0.15) + 0.5;
-  const nRing = clampN(((TAU * 0.25 * scale) / CW) * 2.4, 12, 110);
+  // -- the four stars (the gonads, drawn as closed eight-point stars): nested
+  // O and o outlines round a dotted core, just under the bell's top, turning
+  // slowly, with a shimmer running round them and a glint on every point.
+  // They sit inside the glassy bell but glow through it, so they are drawn in
+  // front of its surface. Samples are even in angle, so the steep sides of
+  // the points get the fewest: there are enough that even those stay under
+  // half a letter apart at any size, so no star breaks up when zoomed out.
+  const hueStar = hueAt(0.15) + 0.5;
+  const nStar = clampN(1.3 * scale, 32, 2000);
   for (let j = 0; j < 4; j++) {
     const ang = (j * TAU) / 4 + Math.PI / 4;
     const rc = 0.5 * A;
@@ -525,20 +561,42 @@ export function moonJelly(grid: Grid, t: number, o: JellyOpts) {
     const gz = rc * Math.sin(ang);
     const gy = B * Math.sqrt(Math.max(0, 1 - (rc / A) ** 2)) - 0.05;
     const glow = 0.75 + 0.25 * pulse(t - 0.2 - j * 0.1, period);
-    for (let i = 0; i < nRing; i++) {
-      const th = ang + 0.5 + (i / (nRing - 1)) * (TAU - 1); // gap faces the rim
-      const frill = 1 + 0.16 * Math.sin(9 * th + w * 1.5 + j);
+    const spin = 0.35 * w + j * 0.7; // in phase units of the points
+    for (let i = 0; i < nStar; i++) {
+      const th = (i / nStar) * TAU; // closed: all the way round
+      // 0 in the valleys, 1 on the points; cubed so points are sharp, not lobes
+      const c = 0.5 + 0.5 * Math.cos(STAR_POINTS * th + spin);
+      const spike = c * c * c;
       const shimmer = 0.8 + 0.2 * Math.sin(6 * th - 2 * w);
-      // They sit inside the glassy bell but glow through it, so they are
-      // drawn in front of its surface.
       const cth = Math.cos(th);
       const sth = Math.sin(th);
+      const v = glow * shimmer * dim;
       for (let L = 0; L < 3; L++) {
-        const rr = L === 2 ? 0.24 * frill : RING_R[L];
+        const rr = STAR_R[L] + STAR_SPIKE[L] * spike;
         project(cam, gx + rr * cth, gy, gz + rr * sth);
-        emit(out[2] + back - 1, RING_G[L], hueRing + (rr - 0.16) * 0.6, RING_S[L], glow * shimmer * RING_V[L] * dim);
+        emit(out[2] + back - 1, STAR_G[L], hueStar + (rr - 0.15) * 0.6, STAR_S[L], v * STAR_V[L]);
       }
     }
+    // the tip of every point: a pale glint, twinkling on its own clock
+    const tipR = STAR_R[2] + STAR_SPIKE[2];
+    for (let k = 0; k < STAR_POINTS; k++) {
+      const th = (k * TAU - spin) / STAR_POINTS;
+      project(cam, gx + tipR * Math.cos(th), gy, gz + tipR * Math.sin(th));
+      const tw = 0.5 + 0.5 * Math.sin(t * 3.1 + (j * STAR_POINTS + k) * 2.4);
+      emit(out[2] + back - 1.01, tw > 0.6 ? G.star : G.plus, hueStar, 0.2, glow * (0.75 + 0.35 * tw) * dim);
+    }
+  }
+
+  // -- rhopalia: eight tiny sense organs in notches of the scalloped rim,
+  // pale glints that flash in turn round the bell and brighten on each beat
+  const hueRim = hueAt(0.35) + 0.5;
+  for (let k = 0; k < 8; k++) {
+    const ph = Math.PI / 16 + (k * TAU) / 8; // a notch: cos(16 ph) = -1
+    const r = A * (1 - 0.035);
+    project(cam, r * Math.cos(ph), 0, r * Math.sin(ph));
+    const tw = 0.5 + 0.5 * Math.sin(t * 2.2 - k * (TAU / 8));
+    const v = (0.45 + 0.4 * tw + 0.25 * p) * dim;
+    emit(out[2] + back - 0.02, tw > 0.7 ? G.star : G.plus, hueRim, 0.25, v);
   }
 
   oralArms(cam, emit, hueAt, t, o, w, 0.75, 0.16, 0.35);
