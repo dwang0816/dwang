@@ -48,8 +48,8 @@ const cards = {
   },
   projects: {
     kicker: 'Dennis Wang · Projects',
-    title: 'Everything shipped.',
-    line: 'Client sites and stores, tools built for myself, games and experiments.',
+    title: 'Websites and automations.',
+    line: 'For small businesses, nonprofits and towns. Plus my own tools, games and experiments.',
     accent: colors.green,
     images: ['chasing-grails.webp', 'incoming-orders.webp', 'worldsim.webp', 'beginners-guide.webp'],
   },

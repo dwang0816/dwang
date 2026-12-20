@@ -57,7 +57,10 @@ export default function Projects() {
         <span className="kicker">
           {shown} of {total}
         </span>
-        <p>Everything shipped, grouped by who it was for. Newest first within each group.</p>
+        <p>
+          Websites and automations for clients, then my own tools, games and experiments. Newest
+          first within each group.
+        </p>
       </div>
 
       <div className="pfilters panel">

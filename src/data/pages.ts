@@ -36,8 +36,8 @@ export const pages: PageMeta[] = [
     path: '/projects',
     title: 'Projects — Dennis Wang',
     description:
-      'Everything shipped: sites and stores for small businesses, nonprofits and towns, tools built for myself, games and experiments.',
-    image: '/og/projects.jpg',
+      'Websites, stores and automations for small businesses, nonprofits and towns, plus tools built for myself, small games and experiments.',
+    image: '/og/projects.jpg?v=2',
     imageAlt: 'Projects by Dennis Wang',
   },
   {

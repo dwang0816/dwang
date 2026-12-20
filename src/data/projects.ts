@@ -32,12 +32,12 @@ export interface Project {
 export const categories: Record<Category, { title: string; blurb: string; color: string }> = {
   client: {
     title: 'Client work',
-    blurb: 'Sites, stores and tools built for clients: small businesses, nonprofits and towns, most of them in northern Indiana. Company means built on the job; contract means taken on directly.',
+    blurb: 'Websites, stores, automations and internal tools for small businesses, nonprofits and towns, most of them in northern Indiana. Company means built on the job; contract means taken on directly.',
     color: 'var(--c-client)',
   },
   personal: {
     title: 'Personal projects',
-    blurb: 'Built on my own time: trackers for mahjong and trading cards, dashboards, and tools that scratch an itch.',
+    blurb: 'Built on my own time: automations that run on a schedule, trackers for trading cards and mahjong, and tools that scratch an itch.',
     color: 'var(--c-personal)',
   },
   play: {
