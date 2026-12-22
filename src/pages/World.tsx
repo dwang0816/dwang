@@ -4,6 +4,7 @@ import Lightbox from '../components/Lightbox';
 import WorldClips from '../components/WorldClips';
 import WorldFilm from '../components/WorldFilm';
 import WorldPlan from '../components/WorldPlan';
+import WorldStory from '../components/WorldStory';
 import { allShots, shotSet, shotSize, shotSrc, worlds, type World as WorldData } from '../data/worlds';
 import { worldMeta } from '../data/pages';
 import { applyMeta } from '../layout/applyMeta';
@@ -96,6 +97,7 @@ function WorldView({ world }: { world: WorldData }) {
 
       <WorldFilm world={world} />
       <WorldClips world={world} />
+      <WorldStory world={world} />
 
       <div className="world-body">
         <aside className="panel world-plan">

@@ -292,7 +292,7 @@ export default function WorldFilm({ world }: { world: World }) {
       .catch(() => {});
   };
 
-  const label = resumeAt.current ? 'Keep watching' : 'Play the walk';
+  const label = resumeAt.current ? 'Keep watching' : `Play ${film.title.charAt(0).toLowerCase()}${film.title.slice(1)}`;
 
   return (
     <section className="panel world-film" aria-labelledby="world-film-title">

@@ -67,10 +67,10 @@ const cards = {
     line: 'Built in Unity, Blender and VRoid Studio, then photographed and filmed.',
     accent: colors.violet,
     images: [
+      'worlds/small-hours/arrival-960.webp',
       'worlds/afterglow-bay/her-960.webp',
       'worlds/komorebi-house/garden-path-960.webp',
       'worlds/worldsim/mother-tree-960.webp',
-      'worlds/komorebi-house/patio-milky-way-960.webp',
     ],
   },
   writing: {

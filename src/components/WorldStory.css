@@ -1,0 +1,85 @@
+/* A story set in the world, between its film and its pictures. */
+.world-story {
+  margin-top: 24px;
+}
+
+.world-story-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 16px;
+  padding: 18px 24px 4px;
+}
+
+.world-story-head h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.world-story-head p {
+  flex: 1 1 40ch;
+  margin: 0;
+  color: var(--ink-dim);
+}
+
+.world-story-body {
+  display: grid;
+  gap: 24px 48px;
+  padding: 16px 24px 28px;
+}
+
+.world-story-text {
+  max-width: 62ch;
+  font-size: 1.05rem;
+  line-height: 1.65;
+}
+
+.world-story-text p {
+  margin: 0;
+}
+
+.world-story-text p + p {
+  margin-top: 0.9em;
+}
+
+.world-story-shots {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 14px;
+  align-content: start;
+}
+
+.world-story-shots img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+
+.world-story-shots span {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+
+.world-story-shots a:hover span {
+  color: var(--world);
+}
+
+/* Wide screens: the pictures stand beside the text, spread from its first line to its last. */
+@media (min-width: 900px) {
+  .world-story-body {
+    grid-template-columns: minmax(0, 62ch) minmax(0, 1fr);
+  }
+
+  .world-story-shots {
+    grid-template-columns: 1fr;
+    max-width: 380px;
+    justify-self: end;
+    align-content: space-between;
+  }
+}

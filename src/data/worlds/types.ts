@@ -74,6 +74,8 @@ export interface World {
   film?: { src: string; poster: string; title: string; caption: string; length: string };
   /** Short silent loops, shown as a grid under the film. Files live in /worlds/<slug>/clips/<id>.mp4 and <id>.webp. */
   clips?: { title: string; intro: string; items: Clip[] };
+  /** A short story set in the world, shown under the film. `shots` are up to three shot ids pictured beside it. */
+  story?: { title: string; line: string; paragraphs: string[]; shots?: string[] };
   /** Models by other people, used under CC BY 4.0 and adapted. */
   credits?: { what: string; by: string; href: string }[];
   levels: Level[];
