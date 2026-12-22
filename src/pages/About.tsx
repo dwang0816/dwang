@@ -11,6 +11,8 @@ const skills = [
   'PostgreSQL',
   'Supabase',
   'Stripe',
+  'SendGrid',
+  'Vercel',
   'AWS',
   'Azure Data Factory',
   'ServiceNow',

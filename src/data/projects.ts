@@ -67,6 +67,35 @@ export const categoryOrder: Category[] = ['client', 'personal', 'play', 'templat
 export const projects: Project[] = [
   // ───────────────────────── Client work ─────────────────────────
   {
+    name: 'Hardesty Printing',
+    blurb: 'Commercial printer in Warsaw since 1974. Moved from WordPress to Next.js with every page looking the same and its contact and payment-request forms carried over.',
+    stack: ['Next.js', 'SendGrid'],
+    category: 'client',
+    via: 'company',
+    year: 2026,
+    url: 'https://hardestyprinting.com',
+    featured: true,
+  },
+  {
+    name: 'Visit Starke County',
+    blurb: 'Tourism site for a county visitors commission: attractions, outdoors, dining, lodging and events. Moved from WordPress to Next.js, with grant applications as fillable PDFs.',
+    stack: ['Next.js', 'SendGrid'],
+    category: 'client',
+    via: 'company',
+    year: 2026,
+    url: 'https://visitstarkecounty.com',
+    featured: true,
+  },
+  {
+    name: 'Team to Elect Amy Roe',
+    blurb: 'Campaign site for a Rochester city council candidate: platform, news, volunteer signup and a poll. Moved from WordPress to Next.js.',
+    stack: ['Next.js', 'SendGrid'],
+    category: 'client',
+    via: 'company',
+    year: 2026,
+    url: 'https://ontheateam.com',
+  },
+  {
     name: 'Fulton County Disc Golf League',
     blurb: 'League site that posts weekly results, player stats, handicaps and leaderboards.',
     stack: ['Next.js', 'Tailwind'],
@@ -197,12 +226,12 @@ export const projects: Project[] = [
   },
   {
     name: "Joe's Hope Foundation",
-    blurb: 'Nonprofit giving financial and practical help to cancer patients and their families.',
-    stack: ['Next.js', 'Tailwind'],
+    blurb: 'Nonprofit giving financial and practical help to cancer patients and their families. Moved from WordPress to Next.js, with a sponsor form.',
+    stack: ['Next.js', 'SendGrid'],
     category: 'client',
     via: 'company',
     year: 2026,
-    url: 'https://joeshopefoundation.org',
+    url: 'https://www.joeshopefoundation.org',
   },
   {
     name: 'Ruthless Bar & Patio',
@@ -393,15 +422,6 @@ export const projects: Project[] = [
     year: 2024,
     url: 'https://qle-lift.com',
   },
-  {
-    name: 'Visit Starke County',
-    blurb: 'Tourism site: attractions, outdoors, dining, lodging and events.',
-    stack: ['WordPress'],
-    category: 'client',
-    via: 'company',
-    year: 2024,
-    url: 'https://visitstarkecounty.com',
-  },
 
   // ───────────────────────── Personal projects ─────────────────────────
   {
@@ -465,7 +485,6 @@ export const projects: Project[] = [
     stack: ['Next.js', 'Supabase'],
     category: 'personal',
     year: 2026,
-    url: 'https://mahjong-rating.vercel.app',
     code: 'https://github.com/dwang0816/mahjong-rating',
     featured: true,
   },
@@ -527,7 +546,6 @@ export const projects: Project[] = [
     stack: ['Next.js', 'Tailwind', 'Stripe'],
     category: 'template',
     year: 2026,
-    url: 'https://constantlycreateshop.vercel.app',
   },
   {
     name: 'GED Prep',
@@ -543,7 +561,6 @@ export const projects: Project[] = [
     stack: ['Next.js', 'Tailwind'],
     category: 'personal',
     year: 2026,
-    url: 'https://workout-randomizer.vercel.app',
   },
   {
     name: 'Inventory automation for Hadson Toko',
@@ -586,7 +603,6 @@ export const projects: Project[] = [
     stack: ['Next.js'],
     category: 'personal',
     year: 2024,
-    url: 'https://pantry-tracker-psi-nine.vercel.app',
   },
   {
     name: 'This site',

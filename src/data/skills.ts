@@ -16,6 +16,12 @@ export const skills: Skill[] = [
     color: 'var(--c-client)',
   },
   {
+    name: 'WordPress to Next.js moves',
+    line: 'Moving a WordPress site to Next.js without changing how it looks, and bringing its forms, email and domain along.',
+    shown: ['Hardesty Printing', 'Visit Starke County', "Joe's Hope Foundation"],
+    color: 'var(--c-company)',
+  },
+  {
     name: 'Online stores and payments',
     line: 'Stores, order builders and invoice pages that take card and ACH payments through Stripe.',
     shown: ['Press Peels', 'Client invoice portal', 'MSDC company store'],
