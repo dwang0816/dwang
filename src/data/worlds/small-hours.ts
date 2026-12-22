@@ -68,61 +68,85 @@ export const smallHours: World = {
   },
   story: {
     title: 'Archer misses the bus',
-    line: 'A short story from the diner. Archer has eight hours to wait and nobody to talk to.',
+    line: 'A short story from the diner. His letter has come, his bus has gone, and he has eight hours to find out what this place is for.',
     parts: [
       {
         shot: 'bus-stop',
         text: [
           'Archer saw the bus before he saw the diner. It was pulling out of the stop, far up the road, its tail lights red on the snow. He ran. He waved both arms. The bus did not care. It waits four minutes and not one second more.',
-          'The times were on the pole. 0540. 1340. 2140. It was 13:44. That left eight hours, one diner, and nobody to complain to.',
-          'The silly part was that he only wanted to go back in. Archer worked in the Tower. Last week he had asked for one hour off, to see his home town. The clerk had to hunt for the form, because nobody ever asks. One hour in there is about ten days out here. That is long enough to walk forty-one miles to Hallam and forty-one miles back.',
+          'The times were on the pole. 0540. 1340. 2140. It was 13:44. That left eight hours to wait, and one place to wait in.',
+          'His letter had come a week ago. It had his name on it, and a number, and the words ninety days. Everyone in Hallam had got one before him. Archer was the last, so there was nobody to drive him. He locked his front door, put the key in his pocket, and walked the forty-one miles.',
         ],
       },
       {
-        shot: 'front-door',
+        shot: 'sign',
+        text: [
+          'It was a gas station with a diner on the side, the kind you pass without looking. The sign said SMALL HOURS. A newer plate was bolted under it: REST STOP 4, TOWER OFFICE. Archer wondered what had happened to one, two and three.',
+          'He was only here until the next bus. But eight hours is a long time, and the place was full of things other people had left. So he started reading them.',
+          'The first was a newspaper in a box by the door. WHO BUILT IT? NOBODY KNOWS. People had searched for eleven years, it said. They found no plan and no name. They found one number. More than a billion people had gone in.',
+        ],
+      },
+      {
+        shot: 'board',
+        text: [
+          'Inside it was warm and bright and empty. A board over the counter said YOUR FREE MEAL. One hot meal, one coffee, no seconds, pie all gone. Then sign the Book. So that was what this place was for. It was where everyone ate their last meal outside.',
+          'In booth three sat half a plate of eggs, still warm. Somebody had caught the bus he missed. Under the board, in yellow chalk, somebody else had written: eat slow.',
+          'Two clocks hung on the wall. One said HERE and one said TOWER, and the Tower one ran slow. Somebody had done the sum in pencil beside them. Ninety days in there is most of a lifetime out here. Archer read it twice.',
+        ],
+      },
+      {
+        shot: 'notices',
+        text: [
+          'By the window was a board of old cards. Waiting for my husband. Waiting for my daughter. Please come home. People had not only passed through here. They had waited here, for someone to come back out.',
+          'A girl called Ida had waited two winters. She was seven. She drew the Tower in crayon every week, and every week she added more yellow dots. Beside it she drew a tiny blue house. Archer looked at the tiny house for a while before he understood he was standing in it.',
+          "Her family's car was still outside, with blankets on the back seat and the engine running. Nobody had come out for them. In the end their own letters came instead.",
+        ],
+      },
+      {
+        shot: 'plough-log',
+        text: [
+          'On the counter lay a clipboard, a cold flask and a lunch box. It was the log of a man called Hale, who drove the snow plough. He had a deal. While he kept the road open, he did not have to go. He kept it open for years. Then his letter came too. The last line said: cleared the road one last time.',
+          'That explained the road sign Archer had passed on the way in. TOWER GATE 3 MILES. The 3 was painted over a 5, and the 5 over a 9. The sign had never moved. The Tower had. So that was where rest stops one, two and three had gone.',
+        ],
+      },
+      {
+        shot: 'warm-pipe',
         picture: 'end',
         text: [
-          'Hallam had not taken long. Every door was shut. Every street was white and smooth. He knocked on his own front door, which felt foolish, and nobody answered, which felt worse. He had been away sixty days by his count. The snow on the porch said forty years.',
-          'So now he was cold and bored, and the note on the diner door said: THE KEEPER LEFT ON THE 13:40 BUS. WHOEVER COMES NEXT, YOU ARE THE KEEPER NOW.',
-          '"Great," said Archer. "I\'m in charge." There was nobody to be in charge of.',
+          'In the back room there was a bed, a desk and a radio. Someone had always lived here and kept the place going. Their rules were taped to the fridge. Keep the coffee hot. Keep the light on. Sign in everyone.',
+          'The radio read out numbers, one every four seconds. Each number was a person called to the Tower. Archer listened for his own. Then he worked out it had been read hours ago, while he was still walking.',
+          'A pipe ran down the wall to the radiator. A note said it came from the Tower, under the floor, and that it was on no plan. Do not close it. It opens again. So the Tower kept this place warm. It wanted the light on too.',
+        ],
+      },
+      {
+        shot: 'your-things',
+        text: [
+          'By now he knew what the diner was. It had stopped being a gas station a long time ago. It was the last room of the outside. You came here to put the world down.',
+          'There was even a box for it by the door. YOUR THINGS. LEAVE THEM HERE. It was full of keys and glasses and wedding rings, and photos turned face down. Archer emptied his pockets. One house key, for a house nobody would open. One watch, which would only tell the wrong time in there. One photo. He turned it face down like the others and shut the lid. Everything he was leaving fit in one hand.',
         ],
       },
       {
         shot: 'mugs',
         picture: 'end',
         text: [
-          'He looked at everything, because there was nothing else to do. In booth three sat half a plate of eggs, still warm. Whoever left them had heard the bus too, and had been faster. The board said one free meal, one coffee, no seconds, pie all gone. Archer ate the eggs. He was the keeper, and the keeper said it was fine.',
-          'Forty mugs hung on the wall, each with a number scratched on it. You leave one behind when you go in, so that one small thing of yours stays outside. Archer found his own. It was grey with dust. He washed it and filled it, and for a moment it was like meeting an old friend. Then he looked at the other thirty-nine. Nobody had come back for those.',
-        ],
-      },
-      {
-        shot: 'notices',
-        text: [
-          'He kept going. The jukebox had sixty songs and fifty-nine were the same slow tune, so he pressed B7 and let the last real song fill the empty room. The Book by the door had a column for going in and no column for coming out, so there was nowhere for him to sign. A girl called Ida had drawn the Tower in crayon, covered in yellow dots, with a tiny blue house beside it. He looked at the tiny house for a while before he understood he was standing in it.',
-          "Outside, a family's car sat by the sign with its engine still running and blankets on the back seat. A snow plough stood with the key in it. A box by the door said YOUR THINGS, and it was full of keys and glasses and wedding rings. He picked up the telephone and called Hallam, though he knew better. It rang and rang. He let it ring for a long time. It was the closest thing to a voice he had heard all week.",
+          'Then the Book. Name, number, time. There was a column for going in and no column for coming out. The last line said T. Marek, 13:40. Archer wrote his name under it, and 21:40.',
+          'Then the mug. Everyone drinks one coffee, scratches their number on the mug and hangs it up, so that one small thing of theirs stays outside. There were forty hooks and forty mugs, and a sign that said NO MORE HOOKS. Archer scratched his number anyway and stood his mug on the shelf. He left the handle turned out, just in case.',
         ],
       },
       {
         shot: 'the-count',
-        picture: 'end',
         text: [
-          'In the back room a radio read out numbers, one every four seconds. Each number was a person called to the Tower. Archer listened until he lost count. None of them would be coming by road. He had just walked the road.',
-          'At 17:40 a horn blew across the valley and one whole side of the Tower turned red, block by block. The notice said: THE COUNT. STAY WHERE YOU ARE. Archer stayed where he was. There was nowhere else.',
-        ],
-      },
-      {
-        shot: 'through-viewer',
-        text: [
-          'Afterwards he tried the coin viewer on the forecourt. LOOK UP, 10c. The slot was broken, so it was free. Up close the Tower was all windows. Every window had a light in it, and behind every light were thousands of people. More than a billion, the old newspaper said. Then he turned around and looked down the road with just his eyes. Forty-one miles. Not one light.',
-          'He had always thought the Tower was the lonely place. A building with no top, and you one number inside it. But the lonely place was out here. The world was huge, and it was beautiful, and there was nobody left in it. Everyone he had ever known was behind one of those lights. He was the one standing in the dark with a cup of coffee.',
+          'At 17:40 a horn blew across the valley and one whole side of the Tower turned red, block by block. A notice inside had warned him. THE COUNT. STAY WHERE YOU ARE. Archer stayed where he was. There was nowhere else.',
+          'Afterwards he tried the coin viewer on the forecourt. LOOK UP, 10c. The slot was broken, so it was free. Up close the Tower was all windows. Every window had a light in it, and behind every light were thousands of people. Then he turned around and looked down the road with just his eyes. Forty-one miles. Not one light.',
+          'All week he had thought he was the one leaving. But the world had left first. It was huge, and it was beautiful, and there was nobody in it. The only thing still out here was one small diner, kept warm so the last few people had somewhere to stop.',
         ],
       },
       {
         shot: 'from-the-gate',
         picture: 'end',
         text: [
-          'The rules were taped to the fridge. Keep the coffee hot. Keep the light on. Archer made a fresh pot. He hung his mug back on its hook. He wrote a new note for the door, and at 21:36 the headlights came up the road.',
-          'From the back seat he watched the diner get small. It was the only light in the whole valley. He watched it until the road turned. Then there was only the Tower and its billion windows, and Archer was honestly glad to see them.',
+          'At 21:36 the headlights came up the road. Archer topped up the coffee pot and left the lights on. Somebody might still be walking.',
+          'From the back seat he watched the diner get small. It was the only light in the whole valley, and everything he owned was inside it: a key, a watch, a photo and a mug. He watched it until the road turned. Then there was only the Tower and its billion windows, and one of them was going to be his.',
         ],
       },
     ],
