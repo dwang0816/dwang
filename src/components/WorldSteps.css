@@ -1,0 +1,145 @@
+/* How a world came about, stage by stage, between its hero and its pictures. */
+.world-steps {
+  margin-top: 24px;
+  display: grid;
+  gap: 24px;
+}
+
+.world-steps-head {
+  padding: 18px 24px 24px;
+}
+
+.world-steps-head h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.world-steps-head > p {
+  margin: 4px 0 0;
+  max-width: 62ch;
+  color: var(--ink-dim);
+}
+
+.world-steps-row,
+.world-steps-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+
+/* The whole change at a glance. An arrow in each gap points to the next stage. */
+.world-steps-row {
+  margin-top: 16px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px;
+}
+
+.world-steps-row li {
+  position: relative;
+}
+
+.world-steps-row li + li::before {
+  content: '';
+  position: absolute;
+  left: -19px;
+  top: calc((100% - 28px) / 2);
+  width: 8px;
+  height: 8px;
+  border: solid var(--world);
+  border-width: 2px 2px 0 0;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.world-steps-row a {
+  display: block;
+  background: none;
+  color: var(--ink-dim);
+  font-size: 0.92rem;
+}
+
+.world-steps-row a:hover,
+.world-steps-row a:focus-visible {
+  color: var(--world);
+}
+
+.world-steps-row img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  margin-bottom: 6px;
+  border-radius: 5px;
+}
+
+.world-steps-row .mono {
+  margin-right: 4px;
+  color: var(--world);
+}
+
+.world-steps-list {
+  gap: 24px;
+}
+
+.world-step {
+  display: grid;
+  overflow: hidden;
+  scroll-margin-top: 72px;
+}
+
+.world-step-text {
+  padding: 18px 24px 20px;
+}
+
+.world-step-n {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-bottom: 10px;
+  border: 1px solid color-mix(in srgb, var(--world) 55%, transparent);
+  border-radius: 50%;
+  font-size: 12px;
+  color: var(--world);
+}
+
+.world-step h3 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.world-step p {
+  margin: 6px 0 10px;
+  color: var(--ink-dim);
+}
+
+.world-step-media > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (min-width: 900px) {
+  .world-step {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.9fr);
+  }
+}
+
+/* Small screens: two by two, read left to right, with the arrow only inside a row. */
+@media (max-width: 560px) {
+  .world-steps-head,
+  .world-step-text {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .world-steps-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 28px;
+  }
+
+  .world-steps-row li:nth-child(odd)::before {
+    content: none;
+  }
+}

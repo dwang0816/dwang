@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { createPortal, flushSync } from 'react-dom';
-import type { World } from '../data/worlds';
+import type { Film as FullFilm, World } from '../data/worlds';
 import { streamFilm } from './streamFilm';
 import './WorldFilm.css';
 
-type Film = NonNullable<World['film']>;
+type Film = Omit<FullFilm, 'caption'>;
 type Turnable = ScreenOrientation & { lock?: (to: string) => Promise<void>; unlock?: () => void };
 
 /** Seconds of film buffered ahead of the playhead before the loading bar counts as full. */
@@ -18,6 +18,7 @@ const HIDE_AFTER = 2500;
  */
 const isPhone = () => Math.min(window.screen.width, window.screen.height) < 600;
 const phoneCopy = (src: string) => src.replace(/[^/]+$/, '720p/index.m3u8');
+const copyFor = (src: string) => (isPhone() ? phoneCopy(src) : src);
 
 const clock = (s: number) => {
   if (!Number.isFinite(s) || s < 0) s = 0;
@@ -249,13 +250,11 @@ function Theater({
 }
 
 /**
- * A recorded walk through a world, for worlds that are best seen moving. Loads nothing
- * until it is played. On a computer it plays in the page with the browser's controls.
+ * One film and its play button. Loads nothing until it is played. On a computer it plays in the page with the browser's controls.
  * On a phone or tablet it opens in the player above, because iPhone's own player keeps
  * its controls over the picture.
  */
-export default function WorldFilm({ world }: { world: World }) {
-  const film = world.film;
+export function FilmFrame({ film }: { film: Film }) {
   const [touch] = useState(() => window.matchMedia('(pointer: coarse)').matches);
   const [started, setStarted] = useState(false);
   const [theater, setTheater] = useState(false);
@@ -272,12 +271,10 @@ export default function WorldFilm({ world }: { world: World }) {
     setTheater(false);
   }, []);
 
-  if (!film) return null;
-
   const play = () => {
     if (!touch) {
       setStarted(true);
-      if (inline.current) letGo.current = streamFilm(inline.current, film.src);
+      if (inline.current) letGo.current = streamFilm(inline.current, copyFor(film.src));
       return;
     }
     // Render the player now, inside this tap, so the phone lets it play with sound.
@@ -285,7 +282,7 @@ export default function WorldFilm({ world }: { world: World }) {
     const v = stageVideo.current;
     const box = stageBox.current;
     if (!v) return;
-    letGo.current = streamFilm(v, isPhone() ? phoneCopy(film.src) : film.src, resumeAt.current);
+    letGo.current = streamFilm(v, copyFor(film.src), resumeAt.current);
     box
       ?.requestFullscreen?.()
       .then(() => (screen.orientation as Turnable | undefined)?.lock?.('landscape'))
@@ -295,7 +292,7 @@ export default function WorldFilm({ world }: { world: World }) {
   const label = resumeAt.current ? 'Keep watching' : `Play ${film.title.charAt(0).toLowerCase()}${film.title.slice(1)}`;
 
   return (
-    <section className="panel world-film" aria-labelledby="world-film-title">
+    <>
       <div className="world-film-frame">
         <video
           ref={inline}
@@ -305,6 +302,12 @@ export default function WorldFilm({ world }: { world: World }) {
           poster={film.poster}
           width={1920}
           height={1080}
+          onPlay={(e) => {
+            // One film at a time, on pages with several.
+            for (const v of document.querySelectorAll<HTMLVideoElement>('.world-film-frame video')) {
+              if (v !== e.currentTarget) v.pause();
+            }
+          }}
         />
         {waiting && <LoadingBar share={share} />}
         {!started && (
@@ -317,6 +320,22 @@ export default function WorldFilm({ world }: { world: World }) {
           </button>
         )}
       </div>
+      {theater &&
+        createPortal(
+          <Theater film={film} box={stageBox} video={stageVideo} onClose={closeTheater} />,
+          document.body,
+        )}
+    </>
+  );
+}
+
+/** A recorded walk through a world, for worlds that are best seen moving. */
+export default function WorldFilm({ world }: { world: World }) {
+  const film = world.film;
+  if (!film) return null;
+  return (
+    <section className="panel world-film" aria-labelledby="world-film-title">
+      <FilmFrame film={film} />
       <div className="world-film-text">
         <h2 id="world-film-title">{film.title}</h2>
         <p>{film.caption}</p>
@@ -325,11 +344,6 @@ export default function WorldFilm({ world }: { world: World }) {
           For the best view, watch it full screen. On a phone, turn it sideways.
         </p>
       </div>
-      {theater &&
-        createPortal(
-          <Theater film={film} box={stageBox} video={stageVideo} onClose={closeTheater} />,
-          document.body,
-        )}
     </section>
   );
 }

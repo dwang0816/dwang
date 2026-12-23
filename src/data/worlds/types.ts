@@ -28,10 +28,10 @@ export interface Shot {
   alt: string;
   /** The large file's size in pixels, when it isn't 1920 by 1080. */
   size?: [width: number, height: number];
-  /** Where the camera stood, where it looked, and its horizontal angle of view. */
-  at: Point;
-  to: Point;
-  fov: number;
+  /** Where the camera stood, where it looked, and its horizontal angle of view. Only needed on a level with a plan. */
+  at?: Point;
+  to?: Point;
+  fov?: number;
 }
 
 /** A few seconds of something happening, played muted and on a loop. */
@@ -43,12 +43,36 @@ export interface Clip {
   alt: string;
 }
 
+export interface Film {
+  /** The main playlist. Phones play the 720p copy beside it, at 720p/index.m3u8. */
+  src: string;
+  poster: string;
+  title: string;
+  caption: string;
+  length: string;
+}
+
+/** One stage in how a world came about: a picture, or a film with that picture as its poster. */
+export interface Step {
+  id: string;
+  /** A word or two, for the row of small pictures. */
+  label: string;
+  title: string;
+  text: string;
+  /** The picture's file name, and its size when it isn't 1920 by 1080. */
+  image: string;
+  size?: [width: number, height: number];
+  alt: string;
+  film?: Omit<Film, 'poster' | 'caption'>;
+}
+
 export interface Level {
   id: string;
   title: string;
   /** The part of the plan to show. */
-  view: Box;
-  plan: PlanShape[];
+  view?: Box;
+  /** Leave out, with view, when there is nothing to walk around: the page then shows only the pictures. */
+  plan?: PlanShape[];
   shots: Shot[];
 }
 
@@ -57,6 +81,8 @@ export interface World {
   name: string;
   /** One line, under the name. */
   line: string;
+  /** What it is, for link previews. Defaults to 'A 3D world'. */
+  kind?: string;
   about: string[];
   year: number;
   tools: string[];
@@ -71,7 +97,9 @@ export interface World {
   /** What the play link says, when it isn't a place to walk around in. */
   playLabel?: string;
   /** A recorded walk through it, shown above the pictures. */
-  film?: { src: string; poster: string; title: string; caption: string; length: string };
+  film?: Film;
+  /** How it came about, one stage at a time, for a world that grew out of something else. */
+  steps?: { title: string; intro: string; items: Step[] };
   /** Short silent loops, shown as a grid under the film. Files live in /worlds/<slug>/clips/<id>.mp4 and <id>.webp. */
   clips?: { title: string; intro: string; items: Clip[] };
   /**
@@ -92,12 +120,12 @@ export interface World {
 export const shotSrc = (w: World, id: string, width: 960 | 1920) =>
   `/worlds/${w.slug}/${id}-${width}.webp`;
 
-export const shotSize = (s: Shot) => {
+export const shotSize = (s: { size?: [width: number, height: number] }) => {
   const [width, height] = s.size ?? [1920, 1080];
   return { width, height };
 };
 
-export const shotSet = (w: World, s: Shot) =>
+export const shotSet = (w: World, s: Pick<Shot, 'id' | 'size'>) =>
   `${shotSrc(w, s.id, 960)} 960w, ${shotSrc(w, s.id, 1920)} ${shotSize(s).width}w`;
 
 export const allShots = (w: World) => w.levels.flatMap((l) => l.shots);

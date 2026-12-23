@@ -1,9 +1,13 @@
 import type { Level, PlanShape, Point, Shot } from '../data/worlds';
 
+/** A shot with a known camera position. */
+type Placed = Shot & Required<Pick<Shot, 'at' | 'to' | 'fov'>>;
+const isPlaced = (s: Shot): s is Placed => !!s.at && !!s.to && s.fov !== undefined;
+
 const CONE = 8; // metres of view drawn in front of each camera
 
 /** The wedge a camera sees, in plan units with y pointing down. */
-function cone(shot: Shot, reach: number): string {
+function cone(shot: Placed, reach: number): string {
   const [x, y] = shot.at;
   const heading = Math.atan2(-(shot.to[1] - y), shot.to[0] - x);
   const half = (shot.fov * Math.PI) / 360;
@@ -57,11 +61,12 @@ interface Props {
 }
 
 export default function WorldPlan({ level, firstNumber, active, onActive, onPick }: Props) {
+  if (!level.plan || !level.view) return null;
   const [x0, y0, x1, y1] = level.view;
   // Everything is sized against the plan's width, so pins look the same at any zoom.
   const unit = (x1 - x0) / 100;
   const pin = (p: Point) => `translate(${p[0]} ${-p[1]})`;
-  const shots = level.shots.map((shot, i) => ({ shot, n: firstNumber + i }));
+  const shots = level.shots.flatMap((shot, i) => (isPlaced(shot) ? [{ shot, n: firstNumber + i }] : []));
   // The active pin is drawn last so it sits on top of its neighbours.
   const sorted = [...shots].sort((a, b) => Number(a.shot.id === active) - Number(b.shot.id === active));
 

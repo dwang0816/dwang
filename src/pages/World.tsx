@@ -4,6 +4,7 @@ import Lightbox from '../components/Lightbox';
 import WorldClips from '../components/WorldClips';
 import WorldFilm from '../components/WorldFilm';
 import WorldPlan from '../components/WorldPlan';
+import WorldSteps from '../components/WorldSteps';
 import WorldStory from '../components/WorldStory';
 import { allShots, shotSet, shotSize, shotSrc, worlds, type World as WorldData } from '../data/worlds';
 import { worldMeta } from '../data/pages';
@@ -27,6 +28,7 @@ function WorldView({ world }: { world: WorldData }) {
   const numbers = useMemo(() => new Map(allShots(world).map((s, i) => [s.id, i + 1])), [world]);
   const level = world.levels.find((l) => l.id === levelId)!;
   const cover = allShots(world).find((s) => s.id === world.cover)!;
+  const hasPlan = world.levels.some((l) => l.plan);
 
   // Links can point at one picture, such as /worlds/komorebi-house#desk.
   useEffect(() => {
@@ -96,38 +98,41 @@ function WorldView({ world }: { world: WorldData }) {
       </header>
 
       <WorldFilm world={world} />
+      <WorldSteps world={world} />
       <WorldClips world={world} />
       <WorldStory world={world} />
 
-      <div className="world-body">
-        <aside className="panel world-plan">
-          <div className="world-levels" role="group" aria-label="Jump to a part">
-            {world.levels.map((l) => (
-              <button
-                key={l.id}
-                type="button"
-                aria-current={l.id === levelId ? 'true' : undefined}
-                onClick={() => {
-                  setLevelId(l.id);
-                  scrollToId(`level-${l.id}`, behavior(), 'start');
-                }}
-              >
-                {l.title}
-              </button>
-            ))}
-          </div>
-          <WorldPlan
-            level={level}
-            firstNumber={numbers.get(level.shots[0].id)!}
-            active={active}
-            onActive={setActive}
-            onPick={(id) => {
-              setActive(id);
-              scrollToId(id, behavior(), 'center');
-            }}
-          />
-          <p className="world-plan-note">Each number is where a picture was taken.</p>
-        </aside>
+      <div className={hasPlan ? 'world-body' : 'world-body no-plan'}>
+        {hasPlan && (
+          <aside className="panel world-plan">
+            <div className="world-levels" role="group" aria-label="Jump to a part">
+              {world.levels.map((l) => (
+                <button
+                  key={l.id}
+                  type="button"
+                  aria-current={l.id === levelId ? 'true' : undefined}
+                  onClick={() => {
+                    setLevelId(l.id);
+                    scrollToId(`level-${l.id}`, behavior(), 'start');
+                  }}
+                >
+                  {l.title}
+                </button>
+              ))}
+            </div>
+            <WorldPlan
+              level={level}
+              firstNumber={numbers.get(level.shots[0].id)!}
+              active={active}
+              onActive={setActive}
+              onPick={(id) => {
+                setActive(id);
+                scrollToId(id, behavior(), 'center');
+              }}
+            />
+            <p className="world-plan-note">Each number is where a picture was taken.</p>
+          </aside>
+        )}
 
         <div className="world-gallery" ref={gallery}>
           {world.levels.map((l) => (
@@ -146,7 +151,7 @@ function WorldView({ world }: { world: WorldData }) {
                       <img
                         src={shotSrc(world, s.id, 960)}
                         srcSet={shotSet(world, s)}
-                        sizes="(max-width: 720px) 100vw, (max-width: 1000px) 60vw, 720px"
+                        sizes={hasPlan ? '(max-width: 720px) 100vw, (max-width: 1000px) 60vw, 720px' : '(max-width: 1180px) 100vw, 1120px'}
                         {...shotSize(s)}
                         loading="lazy"
                         decoding="async"

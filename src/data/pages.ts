@@ -77,7 +77,7 @@ export const pages: PageMeta[] = [
 export const worldMeta = (w: World): PageMeta => ({
   path: `/worlds/${w.slug}`,
   title: `${w.name} — Dennis Wang`,
-  description: `${w.line} A 3D world made in ${w.tools.join(' and ')}.`,
+  description: `${w.line} ${w.kind ?? 'A 3D world'} made in ${w.tools.join(' and ')}.`,
   image: `/worlds/${w.slug}/og.jpg`,
   imageAlt: w.name,
 });
