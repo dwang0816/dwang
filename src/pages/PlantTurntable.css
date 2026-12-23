@@ -1,0 +1,339 @@
+.tt .panel + .panel {
+  margin-top: 16px;
+}
+
+/* The intro is long, so it goes under the title at every width. */
+.tt .page-head {
+  display: block;
+}
+
+.tt .page-head p {
+  margin-top: 6px;
+}
+
+.tt-panel {
+  box-shadow: inset 0 2px 0 var(--panel-accent);
+}
+
+/* The room around the sill: warm near the floor, cooler up by the window. */
+.tt-stage {
+  position: relative;
+  scroll-margin-top: 66px; /* clears the sticky masthead */
+  height: clamp(380px, 66vh, 640px);
+  background: radial-gradient(ellipse 80% 70% at 50% 38%, #39424c 0%, #1f242b 55%, #16181d 100%);
+}
+
+.tt-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* A long press on the crank shouldn't select or zoom anything. */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.tt-stage canvas:focus-visible {
+  outline-offset: -3px;
+}
+
+.tt-labels {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.tt-labels span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 1px 7px;
+  border-radius: 4px;
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--graphite) 72%, transparent);
+}
+
+.tt-labels svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.tt-labels line {
+  stroke: color-mix(in srgb, var(--ink) 45%, transparent);
+  stroke-width: 1;
+}
+
+.tt-labels span[data-on='true'] {
+  color: var(--graphite);
+  background: var(--c-play);
+}
+
+.tt-note {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  padding: 24px;
+  text-align: center;
+  color: var(--ink-dim);
+  pointer-events: none;
+}
+
+.tt-read {
+  position: absolute;
+  left: 16px;
+  bottom: 14px;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--graphite) 72%, transparent);
+  pointer-events: none;
+}
+
+.tt-read dt {
+  font-size: 12px;
+  color: var(--ink-dim);
+}
+
+.tt-read dd {
+  margin: 0;
+  min-width: 4ch;
+  font-size: 1.1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.tt-card {
+  position: absolute;
+  left: 16px;
+  bottom: 14px;
+  width: min(360px, calc(100% - 32px));
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--graphite) 86%, transparent);
+}
+
+.tt-card h2 {
+  font-size: 1.05rem;
+}
+
+.tt-card h2 .mono {
+  color: var(--ink-dim);
+  font-weight: 400;
+}
+
+.tt-card p {
+  margin: 4px 0 8px;
+  font-size: 0.92rem;
+  color: var(--ink-dim);
+}
+
+.tt-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--edge);
+}
+
+.tt-controls p {
+  flex: 1 1 300px;
+  margin-left: 10px;
+  font-size: 0.88rem;
+  color: var(--ink-dim);
+}
+
+.tt button {
+  min-height: 40px;
+  padding: 7px 14px;
+  border: 1px solid var(--edge-hi);
+  border-radius: 6px;
+  background: var(--panel-hi);
+  color: var(--ink);
+  font-size: 0.92rem;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.tt button:hover:not(:disabled) {
+  border-color: var(--c-play);
+}
+
+.tt button[aria-pressed='true'] {
+  color: var(--c-play);
+  border-color: color-mix(in srgb, var(--c-play) 55%, transparent);
+  background: color-mix(in srgb, var(--c-play) 14%, transparent);
+}
+
+.tt button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.tt .tt-main {
+  color: var(--graphite);
+  font-weight: 600;
+  background: var(--c-play);
+  border-color: var(--c-play);
+}
+
+.tt .tt-main:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--c-play) 86%, white);
+}
+
+.tt-drive {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.tt-drive li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 16px;
+}
+
+.tt-drive li + li {
+  border-left: 1px solid var(--edge);
+}
+
+.tt-drive h3 {
+  font-size: 1rem;
+}
+
+.tt-drive p {
+  margin-bottom: 6px;
+  font-size: 0.9rem;
+  color: var(--ink-dim);
+}
+
+.tt-drive button {
+  margin-top: auto;
+}
+
+.tt-parts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tt-parts li {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 20px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--edge);
+}
+
+.tt-parts li:last-child {
+  border-bottom: 0;
+}
+
+.tt-parts button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-align: left;
+}
+
+.tt-parts button .mono {
+  margin-left: auto;
+  color: var(--ink-dim);
+}
+
+.tt-parts p {
+  font-size: 0.9rem;
+  color: var(--ink-dim);
+  max-width: 72ch;
+}
+
+.tt-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  flex: none;
+}
+
+@media (max-width: 720px) {
+  .tt-stage {
+    height: clamp(340px, 56svh, 480px);
+  }
+
+  .tt-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 12px;
+  }
+
+  .tt-controls button {
+    min-height: 46px;
+    padding: 7px 8px;
+  }
+
+  .tt-controls p {
+    grid-column: 1 / -1;
+    margin: 2px 0 0;
+  }
+
+  .tt-labels span {
+    font-size: 11px;
+    padding: 0 5px;
+  }
+
+  .tt-read,
+  .tt-card {
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    width: auto;
+  }
+
+  /* Up by the window, where it covers the least of the model. */
+  .tt-card {
+    top: 10px;
+    bottom: auto;
+  }
+
+  .tt-read {
+    justify-content: space-between;
+    gap: 6px 10px;
+    padding: 6px 10px;
+  }
+
+  .tt-read dt {
+    font-size: 11px;
+  }
+
+  .tt-drive {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tt-drive li + li {
+    border-left: 0;
+    border-top: 1px solid var(--edge);
+  }
+
+  .tt-parts li {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px 14px;
+  }
+}

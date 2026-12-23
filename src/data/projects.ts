@@ -27,6 +27,19 @@ export interface Project {
   article?: string;
   /** Pulled onto the home page. */
   featured?: boolean;
+  /** The day it went up, as YYYY-MM-DD. Dated projects lead the lists, newest first. */
+  added?: string;
+  /** Pictures for the big card at the top of Play. The newest project that has them gets it. */
+  pictures?: { cover: Picture; strip: Picture[] };
+}
+
+export interface Picture {
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+  /** Where on the project's page this picture leads, such as '#inside'. */
+  hash?: string;
 }
 
 export const categories: Record<Category, { title: string; blurb: string; color: string }> = {
@@ -615,6 +628,52 @@ export const projects: Project[] = [
 
   // ───────────────────────── Play ─────────────────────────
   {
+    name: 'Plant turntable',
+    blurb: 'A hand-cranked, 3D-printable turntable that keeps windowsill plants growing upright. Turn the crank, look inside and take it apart.',
+    stack: ['Three.js', 'React', 'CAD'],
+    category: 'play',
+    year: 2026,
+    url: '/play/plant-turntable',
+    added: '2026-12-23',
+    pictures: {
+      cover: {
+        src: '/play/plant-turntable/cover.webp',
+        width: 1920,
+        height: 914,
+        alt: 'Three potted seedlings leaning toward a window from a round terracotta turntable with a small crank.',
+      },
+      strip: [
+        {
+          src: '/play/plant-turntable/straight.webp',
+          width: 960,
+          height: 540,
+          alt: 'The same seedlings standing straight after a half turn.',
+        },
+        {
+          src: '/play/plant-turntable/inside.webp',
+          width: 960,
+          height: 540,
+          alt: 'The turntable with a see-through case: the crank drives a yellow gear, which drives a big orange one.',
+          hash: '#inside',
+        },
+        {
+          src: '/play/plant-turntable/teeth.webp',
+          width: 960,
+          height: 540,
+          alt: 'Close view of square gear teeth meeting at a right angle.',
+          hash: '#inside',
+        },
+        {
+          src: '/play/plant-turntable/apart.webp',
+          width: 960,
+          height: 540,
+          alt: 'Every part of the turntable lifted off its base, one above the other.',
+          hash: '#apart',
+        },
+      ],
+    },
+  },
+  {
     name: 'WorldSim',
     blurb: 'An idle fantasy game you watch: villagers, adventurer parties and sixteen stacked worlds of bosses.',
     stack: ['Unity', 'Blender', 'Next.js'],
@@ -694,22 +753,24 @@ export const projects: Project[] = [
   },
 ];
 
+const newestFirst = (a: Project, b: Project) => (b.added ?? '').localeCompare(a.added ?? '');
+
 export function byCategory(category: Category): Project[] {
-  return projects.filter((p) => p.category === category).sort((a, b) => b.year - a.year);
+  return projects.filter((p) => p.category === category).sort((a, b) => b.year - a.year || newestFirst(a, b));
 }
 
 /**
- * The most recent projects, for the home page: newest year first, featured
- * ones leading each year, and the groups taken in turn so one group does not
+ * The most recent projects, for the home page: dated ones first, then newest
+ * year first, featured ones leading each year, and the groups taken in turn so one group does not
  * fill the list.
  */
 export function recent(limit = 25): Project[] {
   const years = [...new Set(projects.map((p) => p.year))].sort((a, b) => b - a);
-  const out: Project[] = [];
+  const out: Project[] = projects.filter((p) => p.added).sort(newestFirst);
   for (const year of years) {
     for (const isFeatured of [true, false]) {
       const queues = categoryOrder.map((c) =>
-        projects.filter((p) => p.year === year && p.category === c && !!p.featured === isFeatured),
+        projects.filter((p) => !p.added && p.year === year && p.category === c && !!p.featured === isFeatured),
       );
       while (queues.some((q) => q.length)) {
         for (const q of queues) {

@@ -71,6 +71,14 @@ export const pages: PageMeta[] = [
     imageAlt: 'Games and experiments by Dennis Wang',
   },
   {
+    path: '/play/plant-turntable',
+    title: 'Plant turntable — Dennis Wang',
+    description:
+      'A hand-cranked turntable that keeps windowsill plants growing upright. Turn the crank, see the gears inside and take all 19 pieces apart, in 3D.',
+    image: '/og/plant-turntable.jpg',
+    imageAlt: 'A plant turntable taken apart to show its gears',
+  },
+  {
     path: '/about',
     title: 'About — Dennis Wang',
     description:

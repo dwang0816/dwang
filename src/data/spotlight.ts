@@ -63,6 +63,29 @@ const GUIDE_READ =
 
 export const spotlights: Spotlight[] = [
   {
+    id: 'plant-turntable',
+    title: 'Plant turntable',
+    accent: 'var(--c-play)',
+    tags: [
+      { label: 'Play', color: 'var(--c-play)' },
+      { label: '3D printing', color: 'var(--ink-dim)' },
+    ],
+    quote: 'Windowsill plants grow sideways. This turns them around.',
+    body: 'A hand-cranked turntable for small pots, designed for a 3D printer. Turn the crank, see the gears inside and take all 19 pieces apart in the browser.',
+    media: {
+      kind: 'image',
+      src: '/play/plant-turntable/cover.webp',
+      width: 1920,
+      height: 914,
+      alt: 'Three potted seedlings leaning toward a window from a round terracotta turntable with a small crank.',
+      href: '/play/plant-turntable',
+    },
+    actions: [
+      { label: 'Turn the crank', href: '/play/plant-turntable', main: true },
+      { label: 'Take it apart', href: '/play/plant-turntable#apart' },
+    ],
+  },
+  {
     id: 'komorebi-house',
     title: 'Komorebi House',
     accent: '#ff8a66',

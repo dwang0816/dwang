@@ -1,5 +1,19 @@
+import { Link } from 'react-router-dom';
 import { categories, vias, type Project } from '../data/projects';
 import './ProjectTable.css';
+
+/** Opens other sites in a new tab, and pages on this one in place. */
+function Open({ url, className, children }: { url: string; className?: string; children: React.ReactNode }) {
+  return url.startsWith('/') ? (
+    <Link to={url} className={className}>
+      {children}
+    </Link>
+  ) : (
+    <a href={url} target="_blank" rel="noopener noreferrer" className={className}>
+      {children}
+    </a>
+  );
+}
 
 /**
  * One row per project, as a real table so the columns line up and screen
@@ -34,9 +48,7 @@ export default function ProjectTable({
             <td className="ptable-main">
               <span className="ptable-name">
                 {p.url ? (
-                  <a href={p.url} target="_blank" rel="noopener noreferrer">
-                    {p.name}
-                  </a>
+                  <Open url={p.url}>{p.name}</Open>
                 ) : (
                   p.name
                 )}
@@ -59,9 +71,9 @@ export default function ProjectTable({
             <td className="ptable-year mono">{p.year}</td>
             <td className="ptable-open">
               {p.url && (
-                <a href={p.url} target="_blank" rel="noopener noreferrer" className="ptable-link">
-                  Site
-                </a>
+                <Open url={p.url} className="ptable-link">
+                  {p.url.startsWith('/') ? 'Open' : 'Site'}
+                </Open>
               )}
               {p.code && (
                 <a href={p.code} target="_blank" rel="noopener noreferrer" className="ptable-link">

@@ -97,7 +97,14 @@ const cards = {
     title: 'Games and experiments.',
     line: 'They run in the browser. Open one and try it.',
     accent: colors.teal,
-    images: ['worldsim.webp', 'beginners-guide.webp'],
+    images: ['play/plant-turntable/cover.webp', 'worldsim.webp'],
+  },
+  'plant-turntable': {
+    kicker: 'Dennis Wang · Play',
+    title: 'Plant turntable',
+    line: 'Turn the crank, see the gears and take it apart.',
+    accent: colors.teal,
+    images: ['play/plant-turntable/straight.webp', 'play/plant-turntable/apart.webp'],
   },
   about: {
     kicker: 'Dennis Wang · About',
