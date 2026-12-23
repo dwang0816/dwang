@@ -85,6 +85,13 @@ const cards = {
       'Creating Without a Cause',
     ],
   },
+  'late-night-meal-loop': {
+    kicker: 'Dennis Wang · Writing',
+    title: 'The late-night meal loop',
+    line: 'What eating right before bed can do to your body, and why it repeats.',
+    accent: '#ff8468',
+    images: ['../scripts/og-shots/late-night-fridge.webp'],
+  },
   play: {
     kicker: 'Dennis Wang · Play',
     title: 'Games and experiments.',

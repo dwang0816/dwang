@@ -56,6 +56,14 @@ export const pages: PageMeta[] = [
     imageAlt: 'Writing by Dennis Wang',
   },
   {
+    path: '/writing/late-night-meal-loop',
+    title: 'The late-night meal loop — Dennis Wang',
+    description:
+      'What eating right before bed can do to your blood sugar, hunger and sleep, and why it repeats. An infographic with every number linked to its study.',
+    image: '/og/late-night-meal-loop.jpg',
+    imageAlt: 'The late-night meal loop, beside an open fridge at night',
+  },
+  {
     path: '/play',
     title: 'Play — Dennis Wang',
     description: 'Interactive experiments and games that run in the browser. Open one and try it.',

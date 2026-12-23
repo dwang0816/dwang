@@ -1,4 +1,5 @@
 import { articles, caseStudy, formatDate } from '../data/writing';
+import ArticleLink from '../components/ArticleLink';
 import './Writing.css';
 
 const sorted = [...articles].sort((a, b) => b.date.localeCompare(a.date));
@@ -7,6 +8,7 @@ const whereColor: Record<string, string> = {
   Medium: 'var(--c-personal)',
   Notion: 'var(--c-template)',
   LinkedIn: 'var(--c-early)',
+  'dwang.in': 'var(--accent)',
 };
 
 export default function Writing() {
@@ -23,9 +25,7 @@ export default function Writing() {
           {sorted.map((a) => (
             <li key={a.url}>
               <div className="wlist-main">
-                <a href={a.url} target="_blank" rel="noopener noreferrer" className="wlist-title">
-                  {a.title}
-                </a>
+                <ArticleLink article={a} className="wlist-title" />
                 <p className="wlist-summary">{a.summary}</p>
               </div>
               <div className="wlist-meta">

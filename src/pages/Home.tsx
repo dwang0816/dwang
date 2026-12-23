@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { byCategory, categories, categoryOrder, projects, recent } from '../data/projects';
 import { articles, formatDate } from '../data/writing';
+import ArticleLink from '../components/ArticleLink';
 import ProjectTable from '../components/ProjectTable';
 import SpotlightCarousel from '../components/SpotlightCarousel';
 import { spotlights } from '../data/spotlight';
@@ -123,9 +124,7 @@ export default function Home() {
         <ul className="home-writing">
           {recentWriting.map((a) => (
             <li key={a.url}>
-              <a href={a.url} target="_blank" rel="noopener noreferrer">
-                {a.title}
-              </a>
+              <ArticleLink article={a} />
               <span className="mono">
                 {formatDate(a.date)} · {a.readTime} · {a.where}
               </span>

@@ -13,6 +13,7 @@ const Projects = lazy(() => import('./pages/Projects'));
 const Worlds = lazy(() => import('./pages/Worlds'));
 const World = lazy(() => import('./pages/World'));
 const Writing = lazy(() => import('./pages/Writing'));
+const LateNightMeal = lazy(() => import('./pages/LateNightMeal'));
 const Play = lazy(() => import('./pages/Play'));
 const About = lazy(() => import('./pages/About'));
 
@@ -70,6 +71,7 @@ export default function App() {
             <Route path="/worlds" element={<Worlds />} />
             <Route path="/worlds/:slug" element={<World />} />
             <Route path="/writing" element={<Writing />} />
+            <Route path="/writing/late-night-meal-loop" element={<LateNightMeal />} />
             <Route path="/play" element={<Play />} />
             <Route path="/about" element={<About />} />
             <Route path="/highlights" element={<Home />} />

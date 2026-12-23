@@ -1,0 +1,387 @@
+/* The late-night meal loop: an infographic with its own colours and type. */
+.lnm-back {
+  display: inline-block;
+  margin-bottom: 14px;
+  font-size: 0.9rem;
+}
+
+.lnm {
+  --night: #10292c;
+  --deep: #081a1d;
+  --room: #173a3e;
+  --day: #dcefe8;
+  --hot: #ff8468;
+  --hot-ink: #a62f18;
+  --pad: clamp(18px, 5vw, 56px);
+
+  max-width: 900px;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--night);
+  color: #e8f4f0;
+  font-family: Figtree, var(--sans);
+  font-size: clamp(16px, 2.1vw, 19px);
+  line-height: 1.45;
+}
+
+.lnm h1,
+.lnm h2,
+.lnm h3,
+.lnm-big {
+  font-family: Gabarito, var(--sans);
+  font-weight: 800;
+  letter-spacing: 0;
+  color: inherit;
+}
+
+.lnm h2 {
+  font-size: clamp(25px, 4.2vw, 36px);
+  line-height: 1.08;
+}
+
+.lnm sup {
+  font-size: 0.68em;
+  line-height: 0;
+}
+
+.lnm sup a {
+  padding: 6px 3px;
+  color: inherit;
+}
+
+.lnm strong {
+  font-weight: 700;
+}
+
+/* Opening: the title beside an open fridge. */
+.lnm-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  align-items: center;
+  padding-left: var(--pad);
+  background: linear-gradient(var(--room) 85.2%, var(--night) 85.2%);
+}
+
+.lnm-hero h1 {
+  font-size: clamp(40px, 8.4vw, 76px);
+  line-height: 0.98;
+  color: #fff;
+}
+
+.lnm-hero p {
+  margin-top: 18px;
+  max-width: 22em;
+  color: #d3e8e1;
+}
+
+.lnm-hero svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The loop: four times of day, joined by the line that runs back up. */
+.lnm-loop {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lnm-loop::after {
+  content: '';
+  position: absolute;
+  top: 74px;
+  right: clamp(12px, 3vw, 34px);
+  bottom: 74px;
+  width: clamp(16px, 3.4vw, 34px);
+  border: clamp(4px, 0.8vw, 7px) solid #e0543a;
+  border-left: 0;
+  border-radius: 0 28px 28px 0;
+}
+
+.lnm-tip {
+  position: absolute;
+  z-index: 1;
+  top: 60px;
+  right: calc(clamp(12px, 3vw, 34px) + clamp(16px, 3.4vw, 34px) - 2px);
+  width: 24px;
+  height: 34px;
+  fill: #e0543a;
+}
+
+.lnm-step {
+  display: grid;
+  grid-template-columns: clamp(52px, 10vw, 92px) minmax(0, 1fr);
+  gap: clamp(14px, 3vw, 28px);
+  padding: clamp(28px, 4.6vw, 44px) clamp(52px, 13vw, 124px) clamp(28px, 4.6vw, 44px) var(--pad);
+}
+
+.lnm-step:nth-of-type(2) {
+  background: var(--deep);
+}
+
+.lnm-step.is-day {
+  background: var(--day);
+  color: var(--night);
+}
+
+.lnm-when {
+  font-weight: 700;
+  color: var(--hot);
+}
+
+.is-day .lnm-when,
+.lnm-path.is-light .lnm-when {
+  color: var(--hot-ink);
+}
+
+.lnm-step h2 {
+  margin: 4px 0 8px;
+}
+
+.lnm-clock {
+  width: 100%;
+  height: auto;
+}
+
+.lnm-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px clamp(18px, 4vw, 36px);
+  margin-top: 18px;
+}
+
+.lnm-big {
+  font-size: clamp(42px, 8vw, 66px);
+  line-height: 1;
+  color: var(--hot);
+}
+
+.lnm-bar {
+  margin-top: 7px;
+  padding: 4px 10px;
+  background: #3c6a6c;
+  color: #fff;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.lnm-bar.is-late {
+  background: var(--hot);
+  color: var(--deep);
+  font-weight: 700;
+}
+
+/* The two paths. Rows line up across both on wide screens. */
+.lnm-fork {
+  padding: clamp(32px, 5vw, 48px) var(--pad) 0;
+  background: var(--room);
+}
+
+.lnm-branch {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.lnm-paths {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(4, auto);
+  gap: 0 6.7%;
+}
+
+.lnm-path {
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+}
+
+.lnm-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 52px;
+  padding: 20px 22px;
+  border-radius: 14px;
+  background: var(--deep);
+}
+
+.lnm-card:last-child {
+  margin-bottom: 0;
+}
+
+.is-light .lnm-card {
+  background: var(--day);
+  color: var(--night);
+}
+
+.lnm-card h3 {
+  font-size: clamp(22px, 3.4vw, 29px);
+  line-height: 1.1;
+}
+
+/* Arrow into the next card. */
+.lnm-card:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -40px;
+  width: 30px;
+  height: 28px;
+  margin-left: -15px;
+  background: var(--hot);
+  clip-path: polygon(37% 0, 63% 0, 63% 42%, 100% 42%, 50% 100%, 0 42%, 37% 42%);
+}
+
+.lnm-if {
+  position: absolute;
+  left: calc(50% + 24px);
+  bottom: -40px;
+  color: #fff;
+  font-weight: 700;
+}
+
+.lnm-note {
+  color: #c3dad3;
+  font-size: 0.9em;
+}
+
+.lnm-arteries {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-top: auto;
+  font-size: 0.9em;
+  font-weight: 600;
+}
+
+.lnm-arteries span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lnm-curve {
+  width: 100%;
+  height: auto;
+  margin-top: auto;
+}
+
+.lnm-worst {
+  padding: clamp(32px, 5vw, 48px) var(--pad);
+  background: var(--hot);
+  color: #10191a;
+}
+
+.lnm-worst div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 36px;
+  margin-top: 14px;
+}
+
+.lnm-sources {
+  padding: 32px var(--pad) 36px;
+  background: var(--deep);
+  color: #c3dad3;
+  font-size: 15px;
+}
+
+.lnm-sources > p {
+  color: #fff;
+}
+
+.lnm-sources h2 {
+  margin-top: 22px;
+  font-size: 20px;
+  color: #fff;
+}
+
+.lnm-sources ol {
+  margin: 8px 0 0;
+  padding-left: 1.5em;
+}
+
+.lnm-sources li {
+  padding: 3px 0;
+  scroll-margin-top: 90px;
+}
+
+.lnm-sources a {
+  color: var(--hot);
+}
+
+.lnm a:focus-visible {
+  outline-color: currentColor;
+}
+
+@media (max-width: 620px) {
+  .lnm-hero {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 28px 0 0;
+    background: linear-gradient(var(--room) calc(100% - 13vw), var(--night) calc(100% - 13vw));
+  }
+
+  .lnm-hero-text {
+    padding: 0 var(--pad);
+  }
+
+  .lnm-hero h1 {
+    font-size: clamp(44px, 15vw, 68px);
+  }
+
+  .lnm-hero svg {
+    max-width: 400px;
+    margin: 12px auto 0;
+  }
+
+  /* One path after the other. */
+  .lnm-branch {
+    display: none;
+  }
+
+  .lnm-fork {
+    padding-bottom: 36px;
+  }
+
+  .lnm-paths {
+    display: block;
+    margin-top: 20px;
+  }
+
+  .lnm-path {
+    display: block;
+  }
+
+  .lnm-path + .lnm-path {
+    margin-top: 36px;
+  }
+
+  .lnm-worst div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 420px) {
+  .lnm-step {
+    grid-template-columns: 44px minmax(0, 1fr);
+    padding-right: 44px;
+  }
+
+  .lnm-stats {
+    gap: 14px;
+  }
+
+  .lnm-step .lnm-big {
+    font-size: 11vw;
+  }
+
+  .lnm-bar {
+    padding: 4px 7px;
+    font-size: 12.5px;
+  }
+}

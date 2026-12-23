@@ -3,11 +3,21 @@ export interface Article {
   date: string; // ISO yyyy-mm-dd; rendered newest first
   readTime: string;
   summary: string;
+  /** A full link, or a path starting with / for a page on this site. */
   url: string;
-  where: 'Medium' | 'Notion' | 'LinkedIn';
+  where: 'Medium' | 'Notion' | 'LinkedIn' | 'dwang.in';
 }
 
 export const articles: Article[] = [
+  {
+    title: 'The late-night meal loop: what eating before bed can do to you',
+    date: '2026-12-23',
+    readTime: '2 min',
+    summary:
+      'An infographic on how one late meal affects blood sugar, hunger and sleep, and why it repeats. Every number links to its study.',
+    url: '/writing/late-night-meal-loop',
+    where: 'dwang.in',
+  },
   {
     title: 'Chasing Grails: a trading-card drop tracker that updates itself',
     date: '2026-12-11',
