@@ -9,6 +9,10 @@
   margin-top: 6px;
 }
 
+.worlds-head p + p {
+  margin-top: 0.7em;
+}
+
 .worlds {
   display: grid;
   gap: 24px;

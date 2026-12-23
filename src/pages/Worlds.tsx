@@ -7,7 +7,14 @@ export default function Worlds() {
     <div className="page">
       <div className="page-head worlds-head">
         <h1>Worlds</h1>
-        <p>Places I generate in Blender and light in Unity, then photograph from the inside.</p>
+        <p>
+          I've had vivid dreams since I was a child. As an adult, I've built the skills to bring out their details, and
+          this page is where I give shape to the images in my mind.
+        </p>
+        <p>
+          I practice it routinely because it drives my creativity. Through making art, I see a path to learning about the
+          world we live in.
+        </p>
       </div>
 
       <div className="worlds">
