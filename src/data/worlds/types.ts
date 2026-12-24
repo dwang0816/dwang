@@ -98,6 +98,8 @@ export interface World {
   playLabel?: string;
   /** A recorded walk through it, shown above the pictures. */
   film?: Film;
+  /** The picture it started from, shown under the hero. A world with `steps` shows it there instead. */
+  origin?: Omit<Step, 'label' | 'film'>;
   /** How it came about, one stage at a time, for a world that grew out of something else. */
   steps?: { title: string; intro: string; items: Step[] };
   /** Short silent loops, shown as a grid under the film. Files live in /worlds/<slug>/clips/<id>.mp4 and <id>.webp. */

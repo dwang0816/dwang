@@ -58,6 +58,14 @@ export const smallHours: World = {
     { value: '30', label: 'lights' },
     { value: '1.9 M', label: 'triangles' },
   ],
+  origin: {
+    id: 'the-picture',
+    title: 'The picture it started from',
+    text: 'The road, the lit windows, the station wagon, the sign and the tower were all here first. Everything else was built around them.',
+    image: 'picture',
+    size: [1920, 982],
+    alt: 'A small roadside diner with lit windows and a station wagon outside, on a snowy road at dusk, below mountains and a colossal rust-red and grey tower that runs out of the top of the picture.',
+  },
   film: {
     src: '/worlds/small-hours/film/film.m3u8',
     poster: '/worlds/small-hours/arrival-1920.webp',

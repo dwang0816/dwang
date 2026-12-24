@@ -4,7 +4,7 @@ import Lightbox from '../components/Lightbox';
 import WorldClips from '../components/WorldClips';
 import WorldFilm from '../components/WorldFilm';
 import WorldPlan from '../components/WorldPlan';
-import WorldSteps from '../components/WorldSteps';
+import WorldSteps, { WorldOrigin } from '../components/WorldSteps';
 import WorldStory from '../components/WorldStory';
 import { allShots, shotSet, shotSize, shotSrc, worlds, type World as WorldData } from '../data/worlds';
 import { worldMeta } from '../data/pages';
@@ -97,6 +97,7 @@ function WorldView({ world }: { world: WorldData }) {
         </dl>
       </header>
 
+      <WorldOrigin world={world} />
       <WorldFilm world={world} />
       <WorldSteps world={world} />
       <WorldClips world={world} />

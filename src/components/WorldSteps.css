@@ -104,6 +104,11 @@
   color: var(--world);
 }
 
+.world-origin {
+  margin-top: 24px;
+}
+
+.world-step h2,
 .world-step h3 {
   margin: 0;
   font-size: 1.25rem;
