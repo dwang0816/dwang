@@ -97,7 +97,14 @@ const cards = {
     title: 'Games and experiments.',
     line: 'They run in the browser. Open one and try it.',
     accent: colors.teal,
-    images: ['play/plant-turntable/cover.webp', 'worldsim.webp'],
+    images: ['play/soft-merge/cover.webp', 'play/plant-turntable/cover.webp'],
+  },
+  'soft-merge': {
+    kicker: 'Dennis Wang · Play',
+    title: 'Soft Merge',
+    line: 'A merge game with no words and no numbers. Play it in the browser.',
+    accent: colors.teal,
+    images: ['play/soft-merge/cover.webp', 'play/soft-merge/squash.webp'],
   },
   'plant-turntable': {
     kicker: 'Dennis Wang · Play',

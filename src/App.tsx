@@ -15,6 +15,7 @@ const World = lazy(() => import('./pages/World'));
 const Writing = lazy(() => import('./pages/Writing'));
 const LateNightMeal = lazy(() => import('./pages/LateNightMeal'));
 const Play = lazy(() => import('./pages/Play'));
+const SoftMerge = lazy(() => import('./pages/SoftMerge'));
 const PlantTurntable = lazy(() => import('./pages/PlantTurntable'));
 const About = lazy(() => import('./pages/About'));
 
@@ -74,6 +75,7 @@ export default function App() {
             <Route path="/writing" element={<Writing />} />
             <Route path="/writing/late-night-meal-loop" element={<LateNightMeal />} />
             <Route path="/play" element={<Play />} />
+            <Route path="/play/soft-merge" element={<SoftMerge />} />
             <Route path="/play/plant-turntable" element={<PlantTurntable />} />
             <Route path="/about" element={<About />} />
             <Route path="/highlights" element={<Home />} />

@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Soft Merge</title>
+<meta name="description" content="A calm physics merge game. Tap where the blob should go; two of the same colour flow together.">
+<link rel="canonical" href="https://www.dwang.in/play/soft-merge">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#f4f3f1;overflow:hidden;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#snd{position:fixed;top:8px;right:8px;width:44px;height:44px;border:0;border-radius:50%;background:none;padding:11px;color:#8d8a86;cursor:pointer}
+#snd:focus-visible{outline:3px solid #3b3a3c}
+#snd svg{display:block;width:22px;height:22px}
+#snd[aria-pressed=false] .on{display:none}
+#snd[aria-pressed=true] .off{display:none}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Merge game. Tap where the blob should go."></canvas>
+<button id="snd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z" fill="currentColor"/><path class="on" d="M15.500 9a4 4 0 010 6M18 6.500a8 8 0 010 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
+<script>
+/* Ring physics. Units: the ring is 180 wide in radius; every blob is a soft ring of points. */
+const RING = 180, CX = 200, CY = 0, LAUNCH_Y = 252;
+const RAD = [18, 23, 28, 33, 40, 48, 58, 69, 83, 99];
+const H = 1 / 300, DRAG = 4.2;
+const SEG = 8, segAt = (x, y) => Math.floor(((Math.atan2(y - CY, x - CX) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 2 / SEG)) % SEG;
+const TUNE = { gap: 0.6, step: 500, need0: 4, needTop: 5, wave: 6, eats: 3, pull: 150, wobDamp: 4.6, rim: 500, wob: 21, heel: 6, give: 0.42, spawn: [34, 30, 22, 14], vmax: 2300, teeter: 0.55, cap: 520 };
+
+function World(rng) {
+  const W = { bodies: [], t: 0, ev: [], over: null, id: 1, best: 0, shots: 0, rim: Array(SEG).fill(1), champs: 0 };
+  const rnd = rng || Math.random;
+
+  W.pick = () => { let s = TUNE.spawn.reduce((a, b) => a + b), r = rnd() * s, i = 0; while ((r -= TUNE.spawn[i]) > 0) i++; return i; };
+
+  function body(rank, x, y) {
+    const r = RAD[rank], n = Math.max(14, Math.min(30, Math.round(r * 0.62)));
+    const b = { id: W.id++, rank, r, n, x, y, vx: 0, vy: 0, in: false, outT: 0, age: 0, grow: 1, flash: 0, hit: 0,
+      m: r * r, px: new Float64Array(n), py: new Float64Array(n), qx: new Float64Array(n), qy: new Float64Array(n),
+      ux: new Float64Array(n), uy: new Float64Array(n), rx: new Float64Array(n), ry: new Float64Array(n), kx: new Float64Array(n), ky: new Float64Array(n), kick: 0, pop: 0, dead: false, born: 0, over: 0, seed: rnd() };
+    for (let i = 0; i < n; i++) {
+      const a = i / n * Math.PI * 2;
+      b.rx[i] = Math.cos(a); b.ry[i] = Math.sin(a);
+      b.px[i] = x + b.rx[i] * r; b.py[i] = y + b.ry[i] * r;
+    }
+    return b;
+  }
+  W.make = body;
+  W.shoot = (rank, tx, ty, fx = CX, fy = LAUNCH_Y) => {
+    const b = body(rank, fx, fy), d = Math.hypot(tx - fx, ty - fy) || 1;
+    const v = Math.min(TUNE.vmax, d * DRAG);
+    b.ux.fill((tx - fx) / d * v); b.uy.fill((ty - fy) / d * v);
+    b.vx = b.ux[0]; b.vy = b.uy[0];
+    W.bodies.push(b); W.shots++; W.ev.push({ k: 'shot', b, v });
+    return b;
+  };
+
+  function push(A, B) { // points of A that are inside B
+    const n = B.n, wa = 1 / A.m, wb = 1 / B.m, bx = B.px, by = B.py; let hit = 0;
+    for (let i = 0; i < A.n; i++) {
+      const x = A.px[i], y = A.py[i];
+      if (x < B.x0 || x > B.x1 || y < B.y0 || y > B.y1) continue;
+      let inside = false, best = 1e9, bj = 0, bt = 0, cx = 0, cy = 0;
+      for (let j = 0, k = n - 1; j < n; k = j++) {
+        const xj = bx[j], yj = by[j], xk = bx[k], yk = by[k];
+        if ((yj > y) !== (yk > y) && x < (xk - xj) * (y - yj) / (yk - yj) + xj) inside = !inside;
+        const ex = xj - xk, ey = yj - yk, L = ex * ex + ey * ey || 1;
+        let t = ((x - xk) * ex + (y - yk) * ey) / L; t = t < 0 ? 0 : t > 1 ? 1 : t;
+        const qx = xk + ex * t, qy = yk + ey * t, d = (x - qx) ** 2 + (y - qy) ** 2;
+        if (d < best) { best = d; bj = j; bt = t; cx = qx; cy = qy; }
+      }
+      if (!inside) continue;
+      const k = (bj + n - 1) % n, cap = Math.min(1, 4 / (Math.sqrt(best) || 1)), dx = (cx - x) * cap, dy = (cy - y) * cap;
+      const g = (1 - bt) ** 2 + bt * bt, s = wa * A.n + wb * B.n * g, fa = wa * A.n / s, fb = wb * B.n / s;
+      A.px[i] += dx * fa; A.py[i] += dy * fa;
+      bx[k] -= dx * fb * (1 - bt); by[k] -= dy * fb * (1 - bt);
+      bx[bj] -= dx * fb * bt; by[bj] -= dy * fb * bt;
+      // only the closing speed becomes a push; untangling an overlap adds no speed
+      const D = Math.hypot(dx, dy);
+      if (D > 1e-9) {
+        const ax = A.px[i] - dx * fa - A.qx[i], ay = A.py[i] - dy * fa - A.qy[i];
+        const ex = (bx[k] + dx * fb * (1 - bt) - B.qx[k]) * (1 - bt) + (bx[bj] + dx * fb * bt - B.qx[bj]) * bt;
+        const ey = (by[k] + dy * fb * (1 - bt) - B.qy[k]) * (1 - bt) + (by[bj] + dy * fb * bt - B.qy[bj]) * bt;
+        const app = -((ax - ex) * dx + (ay - ey) * dy) / D, f = 1 - Math.min(D, Math.max(0, app) * 1.15) / D;
+        A.qx[i] += dx * fa * f; A.qy[i] += dy * fa * f;
+        B.qx[k] -= dx * fb * (1 - bt) * f; B.qy[k] -= dy * fb * (1 - bt) * f;
+        B.qx[bj] -= dx * fb * bt * f; B.qy[bj] -= dy * fb * bt * f;
+      }
+      hit = 1;
+    }
+    return hit;
+  }
+
+  function box(b) {
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (let i = 0; i < b.n; i++) { const x = b.px[i], y = b.py[i]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    b.x0 = x0; b.x1 = x1; b.y0 = y0; b.y1 = y1;
+  }
+
+  function merge(A, B) {
+    const m = A.m + B.m, x = (A.x * A.m + B.x * B.m) / m, y = (A.y * A.m + B.y * B.m) / m;
+    A.dead = B.dead = true;
+    if (A.rank === 9) { W.champs++; W.ev.push({ k: 'top', x, y }); for (let i = 0; i < SEG; i++) W.rim[i] = 1; W.wave(x, y, 6, A); return; }
+    const C = body(A.rank + 1, x, y); C.in = A.in || B.in; C.flash = 1; C.born = 1; C.grow = 0.9;
+    // start as the outline of both bodies together, then let it spring into one
+    const P = [A, B];
+    for (let i = 0; i < C.n; i++) {
+      const ux = C.rx[i], uy = C.ry[i]; let far = A.r * 0.55;
+      for (const b of P) { const dx = b.x - x, dy = b.y - y, p = dx * ux + dy * uy, q = dx * dx + dy * dy - p * p, rr = b.r * b.r; if (q < rr) far = Math.max(far, p + Math.sqrt(rr - q)); }
+      C.px[i] = x + ux * far; C.py[i] = y + uy * far;
+    }
+    let ex = 0, ey = 0; for (let i = 0; i < C.n; i++) { ex += C.px[i]; ey += C.py[i]; } ex = x - ex / C.n; ey = y - ey / C.n;
+    for (let i = 0; i < C.n; i++) { C.px[i] += ex; C.py[i] += ey; }
+    const vx = (A.vx * A.m + B.vx * B.m) / m, vy = (A.vy * A.m + B.vy * B.m) / m;
+    C.ux.fill(vx * 0.5); C.uy.fill(vy * 0.5); C.vx = vx * 0.5; C.vy = vy * 0.5;
+    W.bodies.push(C);
+    if (C.rank > W.best) { W.best = C.rank; W.ev.push({ k: 'new', b: C }); }
+    W.ev.push({ k: 'merge', b: C });
+    if (C.rank >= W.need()) W.mend(C);
+    if (C.rank >= TUNE.wave) W.wave(x, y, TUNE.eats, C);
+    for (const o of W.bodies) if (!o.dead && o !== C) { const dx = o.x - x, dy = o.y - y, d = Math.hypot(dx, dy) || 1, k = 95 * C.r / 40 * Math.max(0, 1 - (d - C.r - o.r) / 90); if (k > 0) { const q = 2 * Math.atan2(dy, dx); for (let i = 0; i < o.n; i++) { const c = Math.cos(2 * Math.atan2(o.ry[i], o.rx[i]) - q) * -k; o.kx[i] = o.rx[i] * c; o.ky[i] = o.ry[i] * c; } o.kick = 1; } }
+  }
+
+  function sub() {
+    const h = H, B = W.bodies;
+    for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) { const a = B[i], b = B[j]; if (a.rank !== b.rank || !a.in || !b.in) continue; const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, g = d - a.r - b.r; if (g < 22) { const f = TUNE.pull * (1 - Math.max(0, g) / 22) * h / d; a.vx += dx * f; a.vy += dy * f; b.vx -= dx * f; b.vy -= dy * f; for (let q = 0; q < a.n; q++) { a.ux[q] += dx * f; a.uy[q] += dy * f; } for (let q = 0; q < b.n; q++) { b.ux[q] -= dx * f; b.uy[q] -= dy * f; } } }
+    const dc = Math.exp(-DRAG * h), dw = Math.exp(-TUNE.wobDamp * h), k = (TUNE.wob * h) ** 2;
+    for (const b of B) {
+      b.grow += (1 - b.grow) * 0.03;
+      let fx = 0, fy = 0;
+      const dx = b.x - CX, dy = b.y - CY, d = Math.hypot(dx, dy) || 1, ov = d + b.r - RING;
+      b.d = d; b.over = ov > 0 ? Math.min(1.4, ov / b.r) : 0;
+      if (b.over > 0 && (b.in || b.age > 0.5)) { const a = TUNE.rim * (W.rim[segAt(b.x, b.y)] ? 1 : TUNE.gap) * Math.min(1.1, b.over) * h; fx = -dx / d * a; fy = -dy / d * a;
+        const vo = (b.vx * dx + b.vy * dy) / d; if (vo > 0) { const g = vo * TUNE.heel * Math.min(1, b.over * 1.5) * h; fx -= dx / d * g; fy -= dy / d * g; } } // heels dig into the rope
+      for (let i = 0; i < b.n; i++) {
+        const wx = b.ux[i] - b.vx, wy = b.uy[i] - b.vy;
+        b.ux[i] = b.vx * dc + fx + wx * dw; b.uy[i] = b.vy * dc + fy + wy * dw;
+        b.qx[i] = b.px[i]; b.qy[i] = b.py[i];
+        b.px[i] += b.ux[i] * h; b.py[i] += b.uy[i] * h;
+      }
+      // spring back to round, keep the belly volume
+      let cx = 0, cy = 0; for (let i = 0; i < b.n; i++) { cx += b.px[i]; cy += b.py[i]; } cx /= b.n; cy /= b.n;
+      const R = b.r * b.grow; let ar = 0;
+      for (let i = 0, j = b.n - 1; i < b.n; j = i++) ar += b.px[j] * b.py[i] - b.px[i] * b.py[j];
+      ar = Math.abs(ar) / 2; const want = b.n / 2 * Math.sin(2 * Math.PI / b.n) * R * R;
+      const s = 1 + Math.max(-0.03, Math.min(0.03, (Math.sqrt(want / (ar || 1)) - 1) * 0.12));
+      const lim = R * (TUNE.give + Math.max(0, 0.7 * (1 - b.age / 0.22) * b.born)); // skin can only stretch so far; a fresh merge starts long
+      for (let i = 0; i < b.n; i++) {
+        let x = cx + (b.px[i] - cx) * s, y = cy + (b.py[i] - cy) * s;
+        x += (cx + b.rx[i] * R - x) * k; y += (cy + b.ry[i] * R - y) * k;
+        const gx = cx + b.rx[i] * R, gy = cy + b.ry[i] * R, sx = x - gx, sy = y - gy, sd = Math.hypot(sx, sy);
+        if (sd > lim) { x = gx + sx * lim / sd; y = gy + sy * lim / sd; }
+        b.px[i] = x; b.py[i] = y;
+      }
+      // even out the skin
+      for (let i = 0, j = b.n - 1, l = b.n - 2; i < b.n; l = j, j = i++) {
+        const mx = (b.px[i] + b.px[l]) / 2 - b.px[j], my = (b.py[i] + b.py[l]) / 2 - b.py[j];
+        const tx = -(b.py[i] - b.py[l]), ty = b.px[i] - b.px[l], L = Math.hypot(tx, ty) || 1, ax = -ty / L, ay = tx / L;
+        const al = mx * ax + my * ay; b.px[j] += ax * al * 0.25; b.py[j] += ay * al * 0.25;
+      }
+      let ex = 0, ey = 0; for (let i = 0; i < b.n; i++) { ex += b.px[i]; ey += b.py[i]; } ex = cx - ex / b.n; ey = cy - ey / b.n;
+      for (let i = 0; i < b.n; i++) { b.px[i] += ex; b.py[i] += ey; } // nothing inside a body may push the body itself
+      box(b);
+    }
+    for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) {
+      const a = B[i], b = B[j]; if (a.dead || b.dead) continue;
+      if (a.x1 < b.x0 - 1 || b.x1 < a.x0 - 1 || a.y1 < b.y0 - 1 || b.y1 < a.y0 - 1) continue;
+      let c = push(a, b) | push(b, a);
+      const ux = b.x - a.x, uy = b.y - a.y, ud = Math.hypot(ux, uy) || 1, deep = (a.r + b.r) * 0.74 - ud;
+      if (deep > 0 && a.rank !== b.rank) { // too far inside each other: slide apart without adding speed
+        const f = Math.min(1.2, deep) / ud, wa = b.m / (a.m + b.m), wb = 1 - wa; c = 1;
+        for (let n = 0; n < a.n; n++) { a.px[n] -= ux * f * wa; a.py[n] -= uy * f * wa; a.qx[n] -= ux * f * wa; a.qy[n] -= uy * f * wa; }
+        for (let n = 0; n < b.n; n++) { b.px[n] += ux * f * wb; b.py[n] += uy * f * wb; b.qx[n] += ux * f * wb; b.qy[n] += uy * f * wb; }
+      }
+      if (!c) continue;
+      if (a.rank === b.rank) { merge(a, b); continue; }
+      const rv = Math.hypot(a.vx - b.vx, a.vy - b.vy);
+      if (rv > 90 && W.t - Math.max(a.hit, b.hit) > 0.12) { W.ev.push({ k: 'bump', v: rv, m: Math.min(a.m, b.m), x: (a.x * b.r + b.x * a.r) / (a.r + b.r), y: (a.y * b.r + b.y * a.r) / (a.r + b.r) }); a.hit = b.hit = W.t; }
+    }
+    W.t += h;
+    for (const b of B) {
+      let x = 0, y = 0, vx = 0, vy = 0;
+      for (let i = 0; i < b.n; i++) {
+        if (!b.fresh && b.age > 0) { b.ux[i] = (b.px[i] - b.qx[i]) / h; b.uy[i] = (b.py[i] - b.qy[i]) / h; }
+        x += b.px[i]; y += b.py[i]; vx += b.ux[i]; vy += b.uy[i];
+      }
+      if (b.kick) { b.kick = 0; for (let i = 0; i < b.n; i++) { b.ux[i] += b.kx[i]; b.uy[i] += b.ky[i]; } }
+      if (b.pop && W.t > b.pop && !b.dead) { b.dead = true; W.ev.push({ k: 'pop', b }); }
+      b.x = x / b.n; b.y = y / b.n; vx /= b.n; vy /= b.n; b.age += h;
+      // a squeezed wrestler may pop out, but not like a bullet
+      const sp = Math.hypot(vx, vy), lim = Math.max(TUNE.cap, Math.hypot(b.vx, b.vy) * 1.0);
+      if (sp > lim) { const f = lim / sp - 1; for (let i = 0; i < b.n; i++) { b.ux[i] += vx * f; b.uy[i] += vy * f; } vx *= 1 + f; vy *= 1 + f; }
+      b.vx = vx; b.vy = vy;
+      const d = Math.hypot(b.x - CX, b.y - CY);
+      if (!b.in && d < RING - Math.min(b.r * 0.4, 20)) b.in = true;
+      if (!b.dead && !W.over) {
+        if (b.in && d > RING) { // over the rope: he teeters, and can still be saved
+          if (!b.outT) W.ev.push({ k: 'teeter', b });
+          b.outT += h; if (b.outT > TUNE.teeter || d > RING + b.r * 0.6 + 4) W.lose(b);
+        } else if (b.outT > 0) { b.outT = Math.max(0, b.outT - h * 2); if (!b.outT) W.ev.push({ k: 'saved', b }); }
+        else if (!b.in && b.age > 1.6) W.lose(b);
+      }
+    }
+    if (B.some(b => b.dead)) W.bodies = B.filter(b => !b.dead);
+  }
+  // The rim is the score. Whatever falls out breaks the rim where it left; a big merge mends the nearest break.
+  W.need = () => Math.min(TUNE.needTop, TUNE.need0 + Math.floor(W.shots / TUNE.step));
+  const mid = i => (i + 0.5) * Math.PI * 2 / SEG;
+  const near = (x, y, on) => { let best = -1, bd = 9; const a = Math.atan2(y - CY, x - CX); for (let i = 0; i < SEG; i++) if (!!W.rim[i] === on) { const d = Math.abs(Math.atan2(Math.sin(mid(i) - a), Math.cos(mid(i) - a))); if (d < bd) { bd = d; best = i; } } return best; };
+  W.lose = b => { b.dead = true; const i = near(b.x, b.y, true); if (i >= 0) W.rim[i] = 0; W.ev.push({ k: 'out', b, i }); if (!W.rim.some(v => v)) { W.over = b; W.ev.push({ k: 'end', b }); } };
+  W.mend = b => { const i = near(b.x, b.y, false); if (i >= 0) { W.rim[i] = 1; W.ev.push({ k: 'mend', b, i }); } };
+  // a really big merge sends a wave that pops the little ones as it reaches them
+  W.wave = (x, y, top, b) => { W.ev.push({ k: 'wave', x, y, b }); for (const o of W.bodies) if (!o.dead && o !== b && o.rank <= top && o.in) o.pop = W.t + Math.hypot(o.x - x, o.y - y) / 620; };
+  let acc = 0;
+  W.step = dt => { acc += dt; let n = 0; while (acc >= H && n++ < 20) { acc -= H; sub(); } if (n >= 20) acc = 0; };
+  W.sub = sub;
+  return W;
+}
+if (typeof module !== 'undefined') module.exports = { World, RING, CX, CY, LAUNCH_Y, RAD, TUNE, H, DRAG, SEG, segAt };
+
+</script>
+<script>
+{
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+/* flat colours, one per size; the seed inside is the same colour, a shade deeper */
+const COL = ['#f3a9bb', '#f2805f', '#f4b63f', '#86bd58', '#2f9f8f', '#3f80da', '#6b5bcf', '#b14f9f', '#d63f45', '#333236'];
+const DEEP = ['#e88aa1', '#de6545', '#e09d1f', '#6ea541', '#1f8577', '#2c69c0', '#5444b5', '#983a86', '#b92b33', '#1c1b1e'];
+const PAGE = '#f4f3f1', DISH = '#e7e5e1', RIM = '#4a484b', FAINT = '#d3d0cb';
+const CALM = matchMedia('(prefers-reduced-motion:reduce)').matches, TAU = Math.PI * 2;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
+let S = 1, OX = 0, OY = 0, VW = 0, VH = 0, down = false, W, cur, next, ready = 0, swap = 0, aim = null, played = false, t = 0, slow = 1, slowT = 0, slowCd = 0;
+let bits = [], rings = [], gone = [], end = null, chain = 0, chainT = 0, seg = [], tilt = [0, 0], tv = [0, 0], flush = 0, flushC = 0, seeds = new Map();
+
+function reset() { W = World(); cur = W.pick(); next = W.pick(); ready = 0; swap = 0; end = null; aim = null; slow = 1; slowT = 0; flush = 0; bits = []; rings = []; gone = []; seeds.clear(); seg = Array.from({ length: SEG }, () => ({ v: 1, p: 0 })); }
+
+function size() {
+  const d = Math.min(2.5, devicePixelRatio || 1); VW = innerWidth; VH = innerHeight; cv.width = Math.round(VW * d); cv.height = Math.round(VH * d);
+  S = Math.min(VW / 408, VH / 530) * d; OX = cv.width / 2 - CX * S; OY = (208 + Math.max(0, cv.height / S - 530) * 0.52) * S;
+}
+const disc = (x, y, r) => { g.beginPath(); g.arc(x, y, Math.max(0, r), 0, TAU); };
+function skin(b) { const n = b.n, X = b.px, Y = b.py; g.beginPath(); g.moveTo((X[n - 1] + X[0]) / 2, (Y[n - 1] + Y[0]) / 2); for (let i = 0; i < n; i++) { const j = (i + 1) % n; g.quadraticCurveTo(X[i], Y[i], (X[i] + X[j]) / 2, (Y[i] + Y[j]) / 2); } g.closePath(); }
+
+/* each blob carries a loose seed: it lags, overshoots and settles, so you feel the weight */
+function seedOf(b) { let s = seeds.get(b.id); if (!s) { s = { x: b.x, y: b.y, vx: b.vx, vy: b.vy, r: 0 }; seeds.set(b.id, s); } return s; }
+function moveSeeds(dt) {
+  const live = new Set();
+  for (const b of W.bodies) {
+    live.add(b.id); const s = seedOf(b), k = 210 * (30 / (b.r + 14)), n = 3;
+    for (let i = 0; i < n; i++) { const h = dt / n; s.vx += ((b.x - s.x) * k - (s.vx - b.vx) * 5.5) * h; s.vy += ((b.y - s.y) * k - (s.vy - b.vy) * 5.5) * h; s.x += s.vx * h; s.y += s.vy * h; }
+    const dx = s.x - b.x, dy = s.y - b.y, d = Math.hypot(dx, dy), m = b.r * 0.42; if (d > m) { s.x = b.x + dx / d * m; s.y = b.y + dy / d * m; }
+    s.r += (b.r * 0.34 - s.r) * Math.min(1, dt * 9);
+  }
+  for (const k of seeds.keys()) if (!live.has(k)) seeds.delete(k);
+}
+function blob(b, a = 1) {
+  g.globalAlpha = a; skin(b); g.fillStyle = COL[b.rank]; g.fill(); const s = seedOf(b);
+  // the seed squashes the way the body does
+  let xx = 0, xy = 0, yx = 0, yy = 0; for (let i = 0; i < b.n; i++) { const x = b.px[i] - b.x, y = b.py[i] - b.y; xx += x * b.rx[i]; xy += x * b.ry[i]; yx += y * b.rx[i]; yy += y * b.ry[i]; } const q = 2 / b.n / b.r;
+  g.save(); g.translate(s.x, s.y); g.transform(xx * q, yx * q, xy * q, yy * q, 0, 0); disc(0, 0, s.r); g.fillStyle = DEEP[b.rank]; g.fill(); g.restore(); g.globalAlpha = 1;
+}
+function still(rank, x, y, k, w = 0) { const r = RAD[rank] * k; g.save(); g.translate(x, y); g.scale(1 + w, 1 - w); disc(0, 0, r); g.fillStyle = COL[rank]; g.fill(); disc(0, 0, r * 0.34); g.fillStyle = DEEP[rank]; g.fill(); g.restore(); }
+
+/* ---------- aiming ---------- */
+const at = e => { const x = (e.clientX * cv.width / VW - OX) / S, y = Math.min((e.clientY * cv.height / VH - OY) / S, LAUNCH_Y - 60); aim = [x, y]; };
+function path() {
+  const r = RAD[cur], dx = aim[0] - CX, dy = aim[1] - LAUNCH_Y, L = Math.min(Math.hypot(dx, dy), TUNE.vmax / DRAG), a = Math.atan2(dy, dx), ux = Math.cos(a), uy = Math.sin(a); let d = L, who = null;
+  for (const b of W.bodies) { const ex = b.x - CX, ey = b.y - LAUNCH_Y, p = ex * ux + ey * uy, q = ex * ex + ey * ey - p * p, R = (b.r + r) ** 2; if (p > 0 && q < R) { const h = p - Math.sqrt(R - q); if (h < d) { d = Math.max(0, h); who = b; } } }
+  return { x: CX + ux * d, y: LAUNCH_Y + uy * d, d, ux, uy, twin: who && who.rank === cur };
+}
+function guide(p, a = 1) {
+  const r = RAD[cur]; g.globalAlpha = a; g.fillStyle = '#a9a6a1'; for (let s = r + 10 + (t * 46) % 16; s < p.d - r; s += 16) { disc(CX + p.ux * s, LAUNCH_Y + p.uy * s, 2.3); g.fill(); }
+  disc(p.x, p.y, r - 1.5); g.lineWidth = 3; g.strokeStyle = p.twin ? DEEP[cur] : '#a9a6a1'; g.stroke(); if (p.twin) { g.globalAlpha = a * 0.25; g.fillStyle = COL[cur]; g.fill(); } g.globalAlpha = 1;
+}
+function fire() { if (end || ready > 0 || !aim) { aim = null; return; } W.shoot(cur, aim[0], aim[1]); cur = next; next = W.pick(); ready = 0.3; swap = 1; aim = null; played = true; save(); }
+
+/* ---------- what just happened ---------- */
+const drops = (x, y, n, v, c, r = 5, from = 0) => { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, s = v * (0.35 + Math.random() * 0.65); bits.push({ x: x + Math.cos(a) * from, y: y + Math.sin(a) * from, vx: Math.cos(a) * s, vy: Math.sin(a) * s, r: r * (0.4 + Math.random() * 0.6), t: 0, d: 0.45 + Math.random() * 0.35, c }); } };
+const nudge = (x, y, v) => { const d = Math.hypot(x - CX, y - CY) || 1; tv[0] += (x - CX) / d * v; tv[1] += (y - CY) / d * v; };
+function react(e) {
+  const b = e.b;
+  if (e.k === 'shot') snd.shot(b.rank);
+  if (e.k === 'bump') snd.bump(clamp(e.v / 700, 0.1, 1), e.m);
+  if (e.k === 'merge') { chain = chainT > 0 ? chain + 1 : 0; chainT = 0.9; snd.merge(b.rank, chain); drops(b.x, b.y, 4 + b.rank, 120 + b.rank * 26, COL[b.rank], 4 + b.rank * 0.7, b.r); rings.push({ x: b.x, y: b.y, r: b.r, to: 40 + b.rank * 9, t: 0, d: 0.45, c: COL[b.rank] }); if (b.rank >= 4) nudge(b.x, b.y, 14 + b.rank * 7); }
+  if (e.k === 'new' && b.rank >= 4) { flush = 1; flushC = b.rank; snd.fresh(b.rank); }
+  if (e.k === 'wave') { snd.wave(); rings.push({ x: e.x, y: e.y, r: 10, to: 420, t: 0, d: 0.68, c: b ? COL[b.rank] : COL[9], wide: 1 }); }
+  if (e.k === 'pop') { snd.pop(b.rank); drops(b.x, b.y, 7, 150, COL[b.rank], b.r * 0.35); }
+  if (e.k === 'mend') { seg[e.i].v = 1; seg[e.i].p = 1; snd.mend(); const a = (e.i + 0.5) / SEG * TAU, x = CX + Math.cos(a) * RING, y = CY + Math.sin(a) * RING; for (let i = 0; i < 7; i++) bits.push({ x: b.x, y: b.y, to: [x, y], t: -i * 0.03, d: 0.42, r: 4.5, c: COL[b.rank], bow: (Math.random() - 0.5) * 90 }); }
+  if (e.k === 'top') { snd.top(); drops(e.x, e.y, 60, 520, COL[9], 11); for (const s of seg) { s.v = 1; s.p = 1; } }
+  if (e.k === 'teeter') { snd.teeter(); if (slowCd <= 0 && !CALM) { slowT = 0.36; slowCd = 2.5; } }
+  if (e.k === 'out') { const d = Math.hypot(b.x - CX, b.y - CY) || 1, v = 150; gone.push({ b, t: 0, vx: (b.x - CX) / d * v + b.vx * 0.3, vy: (b.y - CY) / d * v + b.vy * 0.3, x: 0, y: 0 }); if (e.i >= 0) { seg[e.i].v = 0; seg[e.i].p = 1; const a = (e.i + 0.5) / SEG * TAU; for (let i = 0; i < 9; i++) { const q = a + (i / 8 - 0.5) * TAU / SEG * 0.85; bits.push({ x: CX + Math.cos(q) * RING, y: CY + Math.sin(q) * RING, vx: Math.cos(q) * (60 + Math.random() * 110), vy: Math.sin(q) * (60 + Math.random() * 110), r: 4.5, t: 0, d: 0.7, c: RIM }); } } nudge(b.x, b.y, 60); snd.snap(); }
+  if (e.k === 'end') { end = { t: 0, best: W.best }; aim = null; snd.end(); save(); }
+}
+
+/* ---------- every frame ---------- */
+function tick(dt) {
+  t += dt; if (ready > 0) ready -= dt; swap *= Math.exp(-dt * 14); chainT -= dt; slowCd -= dt; slowT -= dt; slow += ((slowT > 0 ? 0.32 : 1) - slow) * Math.min(1, dt * 16);
+  if (!end || end.t < 0.8) W.step(dt * slow); moveSeeds(dt * slow); const ev = W.ev; W.ev = []; ev.forEach(react); if (end) end.t += dt;
+  for (const q of [0, 1]) { tv[q] += (-tilt[q] * 190 - tv[q] * 9) * dt; tilt[q] += tv[q] * dt; }
+  flush *= Math.exp(-dt * 1.9); for (const s of seg) s.p *= Math.exp(-dt * 3.4);
+  for (const p of bits) { p.t += dt; if (!p.to) { p.x += p.vx * dt; p.y += p.vy * dt; const k = Math.exp(-dt * 4.2); p.vx *= k; p.vy *= k; } } bits = bits.filter(p => p.t < p.d);
+  for (const p of rings) p.t += dt; rings = rings.filter(p => p.t < p.d); for (const p of gone) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; } gone = gone.filter(p => p.t < 0.7);
+}
+function dish() {
+  disc(CX, CY, RING); g.fillStyle = DISH; g.fill(); g.lineCap = 'round';
+  for (let i = 0; i < SEG; i++) { const s = seg[i], a = i / SEG * TAU + 0.045, b = (i + 1) / SEG * TAU - 0.045; g.beginPath(); g.arc(CX, CY, RING, a, b); if (s.v) { g.strokeStyle = RIM; g.lineWidth = 7 + s.p * 6; } else { g.strokeStyle = FAINT; g.lineWidth = 2.5; } g.stroke(); }
+}
+function draw() {
+  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = PAGE; g.fillRect(0, 0, cv.width, cv.height); if (flush > 0.01) { g.globalAlpha = flush * 0.55; g.fillStyle = COL[flushC]; g.fillRect(0, 0, cv.width, cv.height); g.globalAlpha = 1; } const m = CALM ? 0 : 1; g.setTransform(S, 0, 0, S, OX + tilt[0] * m * S, OY + tilt[1] * m * S);
+  for (const p of gone) { const k = p.t / 0.7; g.save(); g.translate(p.b.x + p.x, p.b.y + p.y); g.scale(1 - k, 1 - k); g.translate(-p.b.x, -p.b.y); blob(p.b, 1 - k * k); g.restore(); }
+  dish();
+  for (const p of rings) { const k = p.t / p.d, e = 1 - (1 - k) ** 2; g.save(); if (p.wide) { disc(CX, CY, RING - 3); g.clip(); } g.globalAlpha = (1 - k) * (p.wide ? 0.5 : 0.6); disc(p.x, p.y, p.r + p.to * e); g.lineWidth = (p.wide ? 26 : 7) * (1 - k) + 1; g.strokeStyle = p.c; g.stroke(); g.restore(); }
+  const danger = b => b.outT > 0 || (b.in && b.over > 0.62);
+  for (const b of W.bodies) blob(b, danger(b) ? 0.72 + 0.28 * Math.sin(t * 22) : 1);
+  for (const p of bits) if (p.t > 0) { const k = p.t / p.d; let x = p.x, y = p.y; if (p.to) { const e = k * k * (3 - 2 * k), dx = p.to[0] - p.x, dy = p.to[1] - p.y, L = Math.hypot(dx, dy) || 1, w = Math.sin(e * Math.PI) * p.bow; x += dx * e - dy / L * w; y += dy * e + dx / L * w; } disc(x, y, p.r * (p.to ? 1 : 1 - k)); g.fillStyle = p.c; g.fill(); }
+  for (let i = 0; i < W.champs; i++) { disc(CX - (Math.min(W.champs, 12) - 1) * 9 + (i % 12) * 18, -RING - 26 - (i / 12 | 0) * 18, 6); g.fillStyle = COL[9]; g.fill(); }
+  if (!end) {
+    const k = swap, br = Math.sin(t * 3.4) * 0.014; still(next, 262 + k * 40, 266, 0.55 * (1 - k)); still(cur, lerp(CX, 262, k), lerp(LAUNCH_Y, 266, k), lerp(1, 0.55, k), aim ? Math.sin(t * 34) * 0.012 : br);
+    if (aim) guide(path()); else if (!played) { // show, don't tell: a ghost shot on repeat
+      const c = (t % 2.2) / 2.2, sv = aim, p = (aim = [CX + 46, -30], path()); aim = sv; const e = clamp(c / 0.45, 0, 1), q = 1 - (1 - e) ** 3; guide(p, 0.9); still(cur, lerp(CX, p.x, q), lerp(LAUNCH_Y, p.y, q), 1); if (c > 0.45) { g.globalAlpha = clamp((c - 0.45) * 2.4, 0, 1); disc(p.x, p.y, RAD[cur] + 1); g.fillStyle = DISH; g.fill(); g.globalAlpha = 1; }
+    }
+  } else if (end.t > 0.7) { // the biggest one you made, and a way back in
+    const k = clamp((end.t - 0.7) * 2.6, 0, 1), e = 1 - (1 - k) ** 3; g.globalAlpha = e * 0.86; disc(CX, CY, RING + 14); g.fillStyle = PAGE; g.fill(); g.globalAlpha = 1; still(end.best, CX, CY - 34, (62 / RAD[end.best]) * e * (1 + 0.12 * Math.sin(end.t * 16) * Math.exp(-(end.t - 0.7) * 5)), Math.sin(t * 3) * 0.014);
+    if (end.t > 1.2) { g.save(); g.translate(CX, CY + 78); g.rotate(-Math.sin(clamp((end.t - 1.2) * 1.6, 0, 1) * Math.PI) * 0.7); g.strokeStyle = RIM; g.fillStyle = RIM; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.arc(0, 0, 20, -0.4, 4.4); g.stroke(); g.beginPath(); const a = -0.4, x = Math.cos(a) * 20, y = Math.sin(a) * 20; g.moveTo(x - 13, y - 2); g.lineTo(x + 9, y - 1); g.lineTo(x + 1, y - 17); g.closePath(); g.fill(); g.restore(); }
+  }
+}
+
+/* ---------- sound: soft plucks and pops, made here ---------- */
+const snd = (() => {
+  let ac, out, noise, on = true; const now = () => ac.currentTime;
+  function wire(c) { ac = c; out = ac.createGain(); out.gain.value = 1.5; const k = ac.createDynamicsCompressor(); k.threshold.value = -12; k.ratio.value = 5; const l = ac.createDynamicsCompressor(); l.threshold.value = -5; l.knee.value = 0; l.ratio.value = 20; l.attack.value = 0.001; l.release.value = 0.08; const g2 = ac.createGain(); g2.gain.value = 0.9; out.connect(k); k.connect(l); l.connect(g2); g2.connect(ac.destination); noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  function start() { if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; wire(new A()); } if (ac.state === 'suspended') ac.resume().catch(() => {}); }
+  const env = (v, T, d, a) => { const e = ac.createGain(); e.gain.setValueAtTime(0.0001, T); e.gain.exponentialRampToValueAtTime(Math.max(0.0002, v), T + a); e.gain.exponentialRampToValueAtTime(0.0001, T + a + d); e.connect(out); return e; };
+  const tone = (f0, f1, v, d, at = 0, type = 'sine', a = 0.004, glide = 0.6) => { const s = ac.createOscillator(), T = now() + at; s.type = type; s.frequency.setValueAtTime(f0, T); s.frequency.exponentialRampToValueAtTime(f1, T + d * glide); s.connect(env(v, T, d, a)); s.start(T); s.stop(T + d + 0.1); };
+  const hiss = (f0, f1, q, v, d, at = 0, a = 0.004) => { const s = ac.createBufferSource(), T = now() + at; s.buffer = noise; const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = q; f.frequency.setValueAtTime(f0, T); f.frequency.exponentialRampToValueAtTime(f1, T + d); s.connect(f); f.connect(env(v, T, d, a)); s.start(T, Math.random() * 0.4); s.stop(T + d + 0.05); };
+  const SC = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28, 31], note = i => 294 * 2 ** (SC[clamp(i, 0, 13)] / 12), pluck = (f, v, d, at = 0) => { tone(f, f, v, d, at, 'sine', 0.003); tone(f * 3.01, f * 3, v * 0.16, d * 0.3, at, 'sine', 0.002); };
+  const ok = f => (...a) => { if (ac && on) f(...a); };
+  return {
+    start, wire, toggle: () => { on = !on; if (ac) out.gain.setTargetAtTime(on ? 1.5 : 0, now(), 0.02); return on; },
+    shot: ok(k => { tone(250 - k * 14, 520 - k * 20, 0.38, 0.09); hiss(700, 1700, 0.8, 0.24, 0.12, 0, 0.03); }),
+    bump: ok((v, m) => { const b = clamp(Math.sqrt(m) / 60, 0.25, 1.2); tone(300 - b * 110, 150 - b * 40, 1.0 * v, 0.07 + b * 0.05); hiss(900 - b * 300, 400, 1, 0.8 * v, 0.045); }),
+    merge: ok((k, c) => { const f = note(k + c); tone(f * 0.5, f, 0.26, 0.11, 0, 'sine', 0.004, 0.9); pluck(f, 0.34, 0.42 + k * 0.05, 0.05); if (k > 4) pluck(f * 1.5, 0.14, 0.5, 0.11); if (k > 3) tone(120, 58, 0.24 + k * 0.03, 0.2); }),
+    pop: ok(k => tone(420 - k * 40, 1000 - k * 90, 0.55, 0.06)),
+    wave: ok(() => { [0, 2, 4, 5].forEach((i, n) => pluck(note(i + 3), 0.22, 0.9, n * 0.07)); hiss(350, 1500, 0.7, 0.3, 0.6, 0, 0.15); tone(95, 48, 0.5, 0.45); }),
+    fresh: ok(k => { [0, 2, 4].forEach((i, n) => pluck(note(k + i), 0.2, 0.7, 0.12 + n * 0.08)); }),
+    mend: ok(() => { pluck(note(8), 0.16, 0.3, 0.38); pluck(note(10), 0.18, 0.45, 0.46); }),
+    snap: ok(() => { tone(210, 70, 0.55, 0.24); hiss(1700, 700, 1.6, 0.42, 0.06); tone(392, 262, 0.13, 0.35, 0.05, 'triangle'); }),
+    teeter: ok(() => tone(330, 392, 0.12, 0.32, 0, 'sine', 0.05)),
+    top: ok(() => { [0, 2, 4, 5, 7, 9, 10].forEach((i, n) => pluck(note(i + 2), 0.24, 1.4, n * 0.09)); tone(80, 40, 0.6, 0.7); }),
+    end: ok(() => { [7, 5, 3, 0].forEach((i, n) => pluck(note(i), 0.22, 0.8, 0.3 + n * 0.16)); })
+  };
+})();
+
+/* ---------- save, so a run can be picked up another day ---------- */
+const state = () => ({ b: W.bodies.filter(b => b.in).map(b => [b.rank, Math.round(b.x), Math.round(b.y)]), best: W.best, cur, next, rim: W.rim.slice(), c: W.champs, n: W.shots });
+const save = () => { try { if (end) localStorage.removeItem('soft-run'); else localStorage.setItem('soft-run', JSON.stringify(state())); } catch {} };
+cv.addEventListener('pointerdown', e => { snd.start(); if (end) { if (end.t > 1.3) reset(); return; } down = true; try { cv.setPointerCapture(e.pointerId); } catch {} at(e); });
+cv.addEventListener('pointermove', e => { if (!end && (down || e.pointerType === 'mouse')) at(e); });
+cv.addEventListener('pointerup', e => { snd.start(); if (!down) return; down = false; if (end) return; at(e); const m = aim; fire(); if (e.pointerType === 'mouse') aim = m; });
+cv.addEventListener('pointercancel', () => { down = false; aim = null; });
+cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !down) aim = null; });
+const sb = document.getElementById('snd'); sb.addEventListener('click', () => { snd.start(); sb.setAttribute('aria-pressed', snd.toggle()); });
+addEventListener('resize', size);
+let last = 0, held = false;
+function loop(n) { const dt = Math.min(0.034, (n - last) / 1000 || 0.016); last = n; if (!held) { tick(dt); draw(); } requestAnimationFrame(loop); }
+function boot() {
+  let d; try { d = JSON.parse(localStorage.getItem('soft-run')); } catch {}
+  reset(); if (d && d.b && d.rim) { for (const [k, x, y] of d.b) { const b = W.make(k, x, y); b.in = true; b.age = 1; W.bodies.push(b); } W.best = d.best; W.champs = d.c | 0; W.shots = d.n | 0; W.rim = d.rim.slice(); d.rim.forEach((v, i) => seg[i].v = v); cur = d.cur; next = d.next; played = true; }
+  size(); requestAnimationFrame(loop);
+}
+boot();
+if (location.hash === '#test') window.T = { get W() { return W; }, get end() { return end; }, get cur() { return cur; }, snd, tick, draw, hold: v => held = v, screen: (x, y) => [(x * S + OX) * VW / cv.width, (y * S + OY) * VH / cv.height] };
+}
+</script>
+</body>
+</html>

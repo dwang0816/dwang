@@ -628,6 +628,49 @@ export const projects: Project[] = [
 
   // ───────────────────────── Play ─────────────────────────
   {
+    name: 'Soft Merge',
+    blurb: 'A merge game with no words and no numbers: soft shapes that squash, stretch and flow into bigger ones. An early concept you can play.',
+    stack: ['JavaScript', 'Canvas', 'Web Audio'],
+    category: 'play',
+    year: 2026,
+    url: '/play/soft-merge',
+    added: '2026-12-25',
+    pictures: {
+      cover: {
+        src: '/play/soft-merge/cover.webp',
+        width: 1920,
+        height: 914,
+        alt: 'Flat coloured blobs pressing into each other on a round dish: a big magenta one, two blue ones and a green one squashed between them.',
+      },
+      strip: [
+        {
+          src: '/play/soft-merge/squash.webp',
+          width: 960,
+          height: 540,
+          alt: 'A yellow blob flattened between two large purple ones.',
+        },
+        {
+          src: '/play/soft-merge/join.webp',
+          width: 960,
+          height: 540,
+          alt: 'Two blobs that have just joined, still wobbling, with a ring spreading out.',
+        },
+        {
+          src: '/play/soft-merge/wave.webp',
+          width: 960,
+          height: 540,
+          alt: 'A big magenta blob in the middle as the small ones around it pop into droplets.',
+        },
+        {
+          src: '/play/soft-merge/rim.webp',
+          width: 960,
+          height: 540,
+          alt: 'The dish with three pieces of its rim broken away.',
+        },
+      ],
+    },
+  },
+  {
     name: 'Plant turntable',
     blurb: 'A hand-cranked, 3D-printable turntable that keeps windowsill plants growing upright. Turn the crank, look inside and take it apart.',
     stack: ['Three.js', 'React', 'CAD'],

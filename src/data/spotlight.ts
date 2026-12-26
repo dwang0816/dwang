@@ -63,6 +63,26 @@ const GUIDE_READ =
 
 export const spotlights: Spotlight[] = [
   {
+    id: 'soft-merge',
+    title: 'Soft Merge',
+    accent: 'var(--c-play)',
+    tags: [
+      { label: 'Play', color: 'var(--c-play)' },
+      { label: 'Game', color: 'var(--c-early)' },
+    ],
+    quote: 'No words, no numbers. Just one more merge.',
+    body: 'A physics merge game: soft shapes that squash, stretch and flow into bigger ones. An early concept you can play in the browser.',
+    media: {
+      kind: 'image',
+      src: '/play/soft-merge/cover.webp',
+      width: 1920,
+      height: 914,
+      alt: 'Flat coloured blobs pressing into each other on a round dish.',
+      href: '/play/soft-merge',
+    },
+    actions: [{ label: 'Play it', href: '/play/soft-merge', main: true }],
+  },
+  {
     id: 'plant-turntable',
     title: 'Plant turntable',
     accent: 'var(--c-play)',
