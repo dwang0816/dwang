@@ -18,7 +18,7 @@ function Open({ url, className, children }: { url: string; className?: string; c
 /**
  * One row per project, as a real table so the columns line up and screen
  * readers get headers. Name links out when there is a public URL; the last
- * column says what else there is: source, or why there is no link.
+ * column says what else there is: a write-up, or why there is no link.
  */
 export default function ProjectTable({
   items,
@@ -75,18 +75,12 @@ export default function ProjectTable({
                   {p.url.startsWith('/') ? 'Open' : 'Site'}
                 </Open>
               )}
-              {p.code && (
-                <a href={p.code} target="_blank" rel="noopener noreferrer" className="ptable-link">
-                  Source
-                </a>
-              )}
               {p.article && (
                 <a href={p.article} target="_blank" rel="noopener noreferrer" className="ptable-link">
                   Read
                 </a>
               )}
-              {!p.url && !p.code && <span className="ptable-access">{p.access ?? 'Offline'}</span>}
-              {!p.url && p.code && p.access && <span className="ptable-access">{p.access}</span>}
+              {!p.url && <span className="ptable-access">{p.access ?? 'Offline'}</span>}
             </td>
           </tr>
         ))}

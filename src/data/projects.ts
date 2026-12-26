@@ -19,8 +19,6 @@ export interface Project {
   via?: Via;
   year: number;
   url?: string;
-  /** Second link, usually source code. */
-  code?: string;
   /** Shown instead of a link when there is nothing public to open. */
   access?: string;
   /** A write-up about it, shown as a Read link. */
@@ -444,7 +442,6 @@ export const projects: Project[] = [
     category: 'personal',
     year: 2026,
     url: 'https://chasing-grails.vercel.app',
-    code: 'https://github.com/dwang0816/chasing-grails',
     article:
       'https://www.notion.so/Chasing-Grails-a-self-updating-drop-tracker-with-a-Vercel-site-Claude-scheduled-tasks-and-a-Discor-433d1d71cfeb812dbdc4d8beb57f16f5',
     featured: true,
@@ -489,7 +486,6 @@ export const projects: Project[] = [
     category: 'personal',
     year: 2026,
     url: 'https://tcg-forecast.vercel.app',
-    code: 'https://github.com/dwang0816/tcg-forecast',
     featured: true,
   },
   {
@@ -498,7 +494,6 @@ export const projects: Project[] = [
     stack: ['Next.js', 'Supabase'],
     category: 'personal',
     year: 2026,
-    code: 'https://github.com/dwang0816/mahjong-rating',
     featured: true,
   },
   {
@@ -512,12 +507,11 @@ export const projects: Project[] = [
   },
   {
     name: 'Free Finds',
-    blurb: 'Dashboard of free Facebook Marketplace listings near Flushing, filled by an hourly scraper with estimated eBay resale values.',
+    blurb: 'Dashboard of free Facebook Marketplace listings, filled by an hourly scraper with estimated eBay resale values.',
     stack: ['Next.js', 'Playwright', 'Postgres'],
     category: 'personal',
     year: 2026,
     access: 'Password protected',
-    code: 'https://github.com/dwang0816/fb-market-dashboard',
   },
   {
     name: 'Our Family Tree',
@@ -608,7 +602,6 @@ export const projects: Project[] = [
     category: 'client',
     via: 'contract',
     year: 2025,
-    code: 'https://github.com/dwang0816/journeys-end-website',
   },
   {
     name: 'Pantry Tracker',
@@ -623,7 +616,7 @@ export const projects: Project[] = [
     stack: ['Vite', 'React', 'TypeScript'],
     category: 'personal',
     year: 2021,
-    code: 'https://github.com/dwang0816/dwang',
+    access: 'You’re here',
   },
 
   // ───────────────────────── Play ─────────────────────────
@@ -768,7 +761,6 @@ export const projects: Project[] = [
     category: 'early',
     year: 2019,
     url: 'https://scintillating-pasca-0fd429.netlify.app',
-    code: 'https://github.com/dwang0816/Nyc-Trees-Frontend',
   },
   {
     name: 'Stripeify',
@@ -776,7 +768,6 @@ export const projects: Project[] = [
     stack: ['React', 'Ruby on Rails', 'PostgreSQL'],
     category: 'early',
     year: 2019,
-    code: 'https://github.com/dwang0816/Stripeify-Frontend',
   },
   {
     name: 'Moodi Day',

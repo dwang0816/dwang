@@ -74,9 +74,6 @@ export default function Masthead() {
             </NavLink>
           ))}
           <span className="masthead-sep" aria-hidden="true" />
-          <a href="https://github.com/dwang0816" target="_blank" rel="noopener noreferrer">
-            GitHub
-          </a>
           <a href="https://www.linkedin.com/in/denniswang4/" target="_blank" rel="noopener noreferrer">
             LinkedIn
           </a>
