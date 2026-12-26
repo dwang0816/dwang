@@ -629,7 +629,7 @@ export const projects: Project[] = [
   // ───────────────────────── Play ─────────────────────────
   {
     name: 'Soft Merge',
-    blurb: 'A merge game with no words and no numbers: soft shapes that squash, stretch and flow into bigger ones. An early concept you can play.',
+    blurb: 'I watched merge game clips nearly every night, so I made my own. Two blobs of the same color squish into a bigger one, from tiny pink up to big black. An early concept you can play.',
     stack: ['JavaScript', 'Canvas', 'Web Audio'],
     category: 'play',
     year: 2026,
@@ -640,32 +640,32 @@ export const projects: Project[] = [
         src: '/play/soft-merge/cover.webp',
         width: 1920,
         height: 914,
-        alt: 'Flat coloured blobs pressing into each other on a round dish: a big magenta one, two blue ones and a green one squashed between them.',
+        alt: 'Nine soft blobs on a round dish, each a different color and size, with a yellow and a pink one squished between the big ones.',
       },
       strip: [
+        {
+          src: '/play/soft-merge/lineup.webp',
+          width: 960,
+          height: 540,
+          alt: 'All ten blobs from smallest to biggest: pink, orange, yellow, green, teal, blue, purple, magenta, red and black.',
+        },
         {
           src: '/play/soft-merge/squash.webp',
           width: 960,
           height: 540,
-          alt: 'A yellow blob flattened between two large purple ones.',
+          alt: 'A yellow blob squished between a purple one and a magenta one.',
         },
         {
           src: '/play/soft-merge/join.webp',
           width: 960,
           height: 540,
-          alt: 'Two blobs that have just joined, still wobbling, with a ring spreading out.',
-        },
-        {
-          src: '/play/soft-merge/wave.webp',
-          width: 960,
-          height: 540,
-          alt: 'A big magenta blob in the middle as the small ones around it pop into droplets.',
+          alt: 'A new purple blob, still wobbling, just after two blue ones joined.',
         },
         {
           src: '/play/soft-merge/rim.webp',
           width: 960,
           height: 540,
-          alt: 'The dish with three pieces of its rim broken away.',
+          alt: 'The biggest blob, the black one, on a dish with three pieces of its rim gone.',
         },
       ],
     },

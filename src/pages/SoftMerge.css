@@ -69,6 +69,21 @@
   color: var(--ink-dim);
 }
 
+.sm-why {
+  padding: 18px 16px 20px;
+}
+
+.sm-why h2 {
+  font-size: 1.02rem;
+}
+
+.sm-why p {
+  max-width: 68ch;
+  margin-top: 8px;
+  font-size: 0.95rem;
+  color: var(--ink-dim);
+}
+
 @media (max-width: 720px) {
   /* Room above and below, so a thumb can still scroll the page past the game. */
   .sm-game {

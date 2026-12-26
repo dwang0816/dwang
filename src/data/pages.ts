@@ -67,16 +67,16 @@ export const pages: PageMeta[] = [
     path: '/play',
     title: 'Play — Dennis Wang',
     description: 'Interactive experiments and games that run in the browser. Open one and try it.',
-    image: '/og/play.jpg?v=2',
+    image: '/og/play.jpg?v=3',
     imageAlt: 'Games and experiments by Dennis Wang',
   },
   {
     path: '/play/soft-merge',
     title: 'Soft Merge — Dennis Wang',
     description:
-      'A merge game with no words and no numbers. Tap where the blob should go; two of the same colour squash, stretch and flow into a bigger one. Plays in the browser.',
-    image: '/og/soft-merge.jpg',
-    imageAlt: 'Soft coloured blobs squashing together on a round dish',
+      'I watched merge game clips nearly every night, so I made my own. Two blobs of the same color squish into a bigger one. An early concept you can play in the browser.',
+    image: '/og/soft-merge.jpg?v=2',
+    imageAlt: 'Soft blobs in different colors squished together on a round dish',
   },
   {
     path: '/play/plant-turntable',

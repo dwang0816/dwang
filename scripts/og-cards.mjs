@@ -102,7 +102,7 @@ const cards = {
   'soft-merge': {
     kicker: 'Dennis Wang · Play',
     title: 'Soft Merge',
-    line: 'A merge game with no words and no numbers. Play it in the browser.',
+    line: 'Two blobs of the same color squish into a bigger one. Play it in the browser.',
     accent: colors.teal,
     images: ['play/soft-merge/cover.webp', 'play/soft-merge/squash.webp'],
   },
